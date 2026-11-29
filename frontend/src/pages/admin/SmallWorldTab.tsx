@@ -26,12 +26,16 @@ export default function SmallWorldTab() {
   }, [])
 
   const show = (v: number | boolean) => (typeof v === 'boolean' ? t(`console.smallWorld.${v ? 'on' : 'off'}`) : String(v))
-  const values = (key: string, side: Record<string, number | boolean>) =>
-    t(`console.smallWorld.rules.${key}.value`, {
-      ...Object.fromEntries(Object.entries(side).map(([k, v]) => [k, show(v)])),
-      count: Number(side.invitation_task_threshold) || undefined,
-      defaultValue: Object.values(side).map(show).join(' · '),
+  const values = (key: string, side: Record<string, number | boolean>) => {
+    const threshold = side.invitation_task_threshold
+    if (side.praxis_post_cooldown_hours === 0) return t('console.smallWorld.none')
+    const shown = Object.entries(side).map(([k, v]) => [k, show(v)])
+    return t(`console.smallWorld.rules.${key}.value`, {
+      ...Object.fromEntries(shown),
+      count: typeof threshold === 'number' ? threshold : undefined,
+      defaultValue: shown.map(([, v]) => v).join(' · '),
     })
+  }
 
   const apply = async (sides: Record<string, DialSide>, done: (changed: number) => string) => {
     setBusy(true)
