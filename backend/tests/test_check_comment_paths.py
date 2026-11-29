@@ -1,8 +1,11 @@
 """Guard for scripts/check_comment_paths.py (#4101)."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 _ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT / "scripts"))
@@ -32,3 +35,31 @@ def test_allowlisted_entry_passes(tmp_path):
     entry = "frontend/src/a.ts:frontend/src/does/not/exist.css\n"
     (root / "allow.txt").write_text(entry)
     assert ccp.main(root, root / "allow.txt") == 0
+
+
+def test_token_resolves_against_package_root(tmp_path):
+    root = _repo(tmp_path)
+    (root / "backend/scripts").mkdir(parents=True)
+    (root / "backend/scripts/job.py").write_text("")
+    (root / "backend/x.py").write_text("# run scripts/job.py\n")
+    (root / "frontend/src/a.ts").write_text("// run scripts/job.py\n")
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    ccp.main(root, root / "allow.txt", ["--write-allowlist"])
+    flagged = (root / "allow.txt").read_text()
+    assert "backend/x.py" not in flagged and "frontend/src/a.ts:scripts/job.py" in flagged
+
+
+def test_unused_allowlist_entry_fails(tmp_path, capsys):
+    root = _repo(tmp_path)
+    (root / "allow.txt").write_text(
+        "frontend/src/a.ts:frontend/src/does/not/exist.css\nfrontend/src/a.ts:docs/gone.md\n"
+    )
+    assert ccp.main(root, root / "allow.txt") == 1
+    assert "no longer needed: frontend/src/a.ts:docs/gone.md" in capsys.readouterr().err
+
+
+def test_repo_is_clean():
+    git_ok = subprocess.run(["git", "ls-files"], cwd=_ROOT, capture_output=True).returncode == 0
+    if not git_ok and not os.environ.get("CI"):
+        pytest.skip("no usable git checkout here (wz container); CI runs this for real")
+    assert ccp.main() == 0

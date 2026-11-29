@@ -356,6 +356,10 @@ export default function CopyEditor() {
         const current = typeof live === 'string' ? live : null
         const theirs = current ?? shippedValue(target.ns, target.key)
         i18n.addResource('en', target.ns, target.key, theirs)
+        // Cancel keeps theirs, so the set must say whether a row exists, or the next open's base is wrong.
+        const id = `${target.ns}:${target.key}`
+        if (current === null) overriddenKeys.delete(id)
+        else overriddenKeys.add(id)
         setBase(current)
         setNotice(t('copyEdit.changedUnderYou', { theirs }))
         return

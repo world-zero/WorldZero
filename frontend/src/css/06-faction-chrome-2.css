@@ -1030,8 +1030,8 @@
    Not visibility:hidden / aria-hidden: screen readers announce it, by ruling.
    Selection is the reveal: `--color-text-primary` / `--color-bg-page` swapped,
    same ratio as body copy.
-   The 1:1 pairing is exempted via `data-redacted=true` in `e2e/contrastScan.ts`,
-   NOT `e2e/contrastBaseline.ts` (debt list).
+   The 1:1 pairing is exempted via `data-redacted=true` in `frontend/src/utils/contrastScan.ts`,
+   NOT `frontend/src/utils/contrastBaseline.ts` (debt list).
    The DESCENDANT arm + `!important` are both load-bearing (#2646): the select
    tile's slots declare their own ink inline, which only an important descendant
    rule beats. Do not remove as a tidy-up: the only other consumer

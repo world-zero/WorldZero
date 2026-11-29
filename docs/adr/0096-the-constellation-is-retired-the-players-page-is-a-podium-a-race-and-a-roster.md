@@ -4,6 +4,7 @@
 **Date:** 2026-11-19
 
 **Supersedes:** ADR-0074 (one sky serves both themes)
+**Amends:** ADR-0035 (the touch gate, Players directory only)
 **Relates to:** #1868 (the deletion, commit f3fa85c6), #1855, ADR-0039 (the unaffiliated spectrum), ADR-0082 (Albescent is redacted, not hidden)
 
 ## Context

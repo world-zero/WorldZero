@@ -5,7 +5,7 @@
  * carries `!important` (owner ruling, as `.control-off`, #2478).
  *
  * Read from source, not rendered: static markup never resolves which wins, and
- * `e2e/contrastScan.ts` skips redacted nodes. So this pins the pairing — while
+ * `frontend/src/utils/contrastScan.ts` skips redacted nodes. So this pins the pairing — while
  * any mount declares an inline ink, the rule must keep `!important`.
  */
 
