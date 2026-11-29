@@ -90,6 +90,7 @@ export async function saveCopy(target: CopyTarget, value: string, base?: string 
 }
 
 interface TypoRow extends CopyTarget {
+  mine: string
   shipped: string
   words: string[]
   changed: boolean[]
@@ -104,7 +105,7 @@ function typoRows(): TypoRow[] {
     const mine = currentTemplate(target)
     const shipped = shippedValue(target.ns, target.key)
     const diff = mine !== null && shipped !== mine ? typoDiff(mine, shipped) : null
-    if (diff) rows.push({ ...target, shipped, ...diff })
+    if (diff && mine !== null) rows.push({ ...target, mine, shipped, ...diff })
   }
   return rows
 }
@@ -216,9 +217,17 @@ export default function CopyEditor() {
   }, [target])
   // Not memoised: overrides and lazy namespaces load after mount, and i18n re-renders us.
   const typos = typoRows()
-  const acceptAll = async () => {
+  const [left, setLeft] = useState<Set<string>>(new Set())
+  const rowId = (row: CopyTarget) => `${row.ns}:${row.key}`
+  const toggleLeft = (row: CopyTarget) =>
+    setLeft((was) => {
+      const next = new Set(was)
+      if (!next.delete(rowId(row))) next.add(rowId(row))
+      return next
+    })
+  const accept = async (rows: TypoRow[]) => {
     try {
-      for (const row of typos) await saveCopy(row, row.shipped, baseOf(row))
+      for (const row of rows) await saveCopy(row, row.shipped, baseOf(row))
       setNotice(null)
     } catch (err) {
       setNotice(extractError(err, t('copyEdit.typoFixes.error')))
@@ -390,17 +399,32 @@ export default function CopyEditor() {
           <p className="card-meta">{t('copyEdit.typoFixes.hint')}</p>
           <ul className="card-meta">
             {typos.map((row) => (
-              <li key={`${row.ns}:${row.key}`}>
-                {row.words.map((word, i) => (
-                  <span key={i}>
-                    {i > 0 && ' '}
-                    {row.changed[i] ? <mark>{word}</mark> : word}
+              <li key={rowId(row)} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <span>
+                  {t('copyEdit.typoFixes.yours')}: <span className="normal-case">{row.mine}</span>
+                </span>
+                <span>
+                  {t('copyEdit.typoFixes.shipped')}:{' '}
+                  <span className="normal-case">
+                    {row.words.map((word, i) => (
+                      <span key={i}>
+                        {i > 0 && ' '}
+                        {row.changed[i] ? <mark>{word}</mark> : word}
+                      </span>
+                    ))}
                   </span>
-                ))}
+                </span>
+                <button type="button" onClick={() => accept([row])} style={BUTTON} className="label-caption">
+                  {t('copyEdit.typoFixes.acceptOne')}
+                </button>{' '}
+                <label>
+                  <input type="checkbox" checked={left.has(rowId(row))} onChange={() => toggleLeft(row)} />{' '}
+                  {t('copyEdit.typoFixes.leave')}
+                </label>
               </li>
             ))}
           </ul>
-          <button type="button" onClick={acceptAll} style={BUTTON} className="label-caption">
+          <button type="button" onClick={() => accept(typos.filter((row) => !left.has(rowId(row))))} style={BUTTON} className="label-caption">
             {t('copyEdit.typoFixes.acceptAll')}
           </button>
         </div>
