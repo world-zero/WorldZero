@@ -51,10 +51,8 @@ const NO_CLASSED_SPECTRUM: Record<string, string> = {
   '../components/factionHero/DefaultFactionHero.tsx': 'faction hero',
   '../components/avatar/FactionAvatar.tsx': 'avatar',
   '../components/vote/AlbescentVote.tsx': 'vote',
-  // Pass-throughs (#2531). The comment sheet does draw a hairline, but its ramp
-  // is per-slug `factionFill`, which a class can't express.
+  // Pass-throughs (#2531).
   '../components/layout/WatercolorBackground.tsx': 'backdrop',
-  '../components/comments/CommentThread.tsx': 'comment',
   '../components/duel/DuelSealConfirm.tsx': 'duel seal',
 }
 
@@ -93,6 +91,9 @@ describe('the census: every Albescent surface with a classed spectrum wears the 
 type Mount = readonly ['ornament' | 'frame', string]
 
 const SPECTRUM_MOUNTS: Record<string, readonly Mount[]> = {
+  '../components/comments/CommentThread.tsx': [
+    ['ornament', "the na comment sheet's top hairline"],
+  ],
   '../components/metataskSeal/sealBands.tsx': [
     ['ornament', "the Albescent band's rule"],
   ],

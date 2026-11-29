@@ -500,16 +500,19 @@ export default function EphemeristsPraxisDetail({ state }: { state: PraxisDetail
   const proof = (
     <>
       {sectionHead(t("detail.sections.proof"))}
-      <div
-        style={{
-          background: INNER,
-          border: `1px solid ${LINE}`,
-          outline: `1px solid ${BRASS_LIGHT}`,
-          outlineOffset: 3,
-          padding: "var(--space-sm)",
-        }}
-      >
-        <MediaGallery media={praxis.media_items} layout={desktop ? "grid" : "column"} />
+      {/* Padding = the outline's reach (offset 3 + 1px), so the frame ends at the column inset (#4152). */}
+      <div style={{ padding: "var(--space-xs)" }}>
+        <div
+          style={{
+            background: INNER,
+            border: `1px solid ${LINE}`,
+            outline: `1px solid ${BRASS_LIGHT}`,
+            outlineOffset: 3,
+            padding: "var(--space-sm)",
+          }}
+        >
+          <MediaGallery media={praxis.media_items} layout={desktop ? "grid" : "column"} />
+        </div>
       </div>
     </>
   );

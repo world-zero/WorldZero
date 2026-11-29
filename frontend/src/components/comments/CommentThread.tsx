@@ -102,10 +102,15 @@ function Sheet({
             to its own radius). One carrier per object: `edge ?? cap` (#2732). */}
         {edge ?? (
           <div
+            className="spectrum-rule"
             style={{
               height: 3,
               borderRadius: `${SHEET_RADIUS}px ${SHEET_RADIUS}px 0 0`,
               ...factionFill(slug, 'bar'),
+              // The shorthand above resets these; re-state them so the shared sheet's vars still apply (#4143).
+              backgroundSize: 'var(--spec-w, 100%) 100%',
+              backgroundPosition: 'calc(-1 * var(--spec-x, 0px)) 0',
+              backgroundRepeat: 'no-repeat',
             }}
           />
         )}
