@@ -1,4 +1,6 @@
 """#3652: the proposer of a collab pays its post cooldown, on every seal path."""
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -101,3 +103,38 @@ async def test_leave_seal_charges_the_proposer(
     assert praxis.status == PraxisStatus.submitted
     await db_session.refresh(account2)
     assert account2.last_praxis_posted_at is not None
+
+
+async def test_resubmit_timeout_seal_does_not_charge_again(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    account2: Account,
+    character: Character,
+    character2: Character,
+    active_task: Task,
+    auth_headers: dict,
+    auth_headers2: dict,
+):
+    object.__setattr__(CURRENT_ERA, "praxis_post_cooldown_hours", 24)
+    praxis_id = await _collab(
+        client, db_session, active_task, auth_headers2, [(character.id, auth_headers)]
+    )
+    url = f"/praxes/{praxis_id}/submit"
+    await client.post(url, headers=auth_headers2)
+    await client.post(url, headers=auth_headers)
+    await db_session.refresh(account2)
+    first_charge = account2.last_praxis_posted_at
+    assert first_charge is not None
+
+    reopened = await client.post(f"/praxes/{praxis_id}/unsubmit", headers=auth_headers)
+    assert reopened.status_code == 200, reopened.text
+    assert (await client.post(url, headers=auth_headers2)).json()["status"] == "pending"
+
+    praxis = await db_session.get(Praxis, praxis_id)
+    praxis.submit_proposed_at = datetime.now(timezone.utc) - timedelta(days=60)
+    await db_session.commit()
+    sealed = await client.get(f"/praxes/{praxis_id}", headers=auth_headers2)
+    assert sealed.json()["status"] == "submitted"
+
+    await db_session.refresh(account2)
+    assert account2.last_praxis_posted_at == first_charge

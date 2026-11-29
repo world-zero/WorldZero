@@ -185,9 +185,10 @@ async def seal_to_live(
     """
     if not await _has_proof(praxis, actor_id, session):
         return
+    first_seal = praxis.submitted_at is None
     if not await _apply_seal(praxis, session, era, skip_over_cap=True):
         return
-    if praxis.created_by_id is not None and not await _admin_among(
+    if first_seal and praxis.created_by_id is not None and not await _admin_among(
         [praxis.created_by_id], session
     ):
         proposer = await _locked_account(praxis.created_by_id, session)
