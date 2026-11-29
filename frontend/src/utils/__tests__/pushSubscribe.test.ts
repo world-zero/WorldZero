@@ -57,10 +57,15 @@ describe('unsubscribePush and a 422 on subscribe', () => {
     expect(unsubscribe).toHaveBeenCalled()
   })
 
-  it('never throws when offline', async () => {
+  it('never throws when offline, and still drops the browser subscription', async () => {
     api.del.mockRejectedValueOnce(new Error('offline'))
-    stubSub({ endpoint: 'e', unsubscribe: vi.fn() })
+    const unsubscribe = vi.fn().mockResolvedValue(true)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    stubSub({ endpoint: 'e', unsubscribe })
     await expect(unsubscribePush()).resolves.toBeUndefined()
+    expect(unsubscribe).toHaveBeenCalled()
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
   })
 
   it('drops the browser subscription when the server answers 422', async () => {

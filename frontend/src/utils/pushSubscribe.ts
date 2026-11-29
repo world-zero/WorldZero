@@ -66,10 +66,14 @@ export async function unsubscribePush(): Promise<void> {
     const reg = await navigator.serviceWorker.getRegistration()
     const sub = await reg?.pushManager.getSubscription()
     if (!sub) return
-    await apiDelete('/push/subscriptions', { body: { endpoint: sub.endpoint } })
-    await sub.unsubscribe()
-  } catch {
-    // Offline: the server prunes dead endpoints on send.
+    try {
+      await apiDelete('/push/subscriptions', { body: { endpoint: sub.endpoint } })
+    } finally {
+      // Unsubscribe even when the delete fails, or a shared phone keeps this account's pushes.
+      await sub.unsubscribe()
+    }
+  } catch (err) {
+    console.warn('push unsubscribe on sign-out failed', err)
   }
 }
 
