@@ -107,11 +107,7 @@ sees the closing era's value or the opening era's for any given field, never a m
 which is exactly the straddling this record already accepts under *Consequences* and nothing
 worse.
 
-Amended by #3656: a bind is no longer the only writer of those fields. The population dial
-(`services/era.apply_dial_sides`) also writes the live era's fields, per key, after every
-bind and after a mod's flip. Both read the dial sides first and write with no `await`
-between the bind or commit and the field writes, so no request sees the era file's values
-in the gap. A clear also buys nothing: `EraConfig` is a frozen dataclass with a fixed field list
+A clear also buys nothing: `EraConfig` is a frozen dataclass with a fixed field list
 and no `__slots__`, and both sides of every call carry all 43 declared fields, so there is
 never a stale key to remove. `bind_live_era` prunes unexpected extras after the update
 instead, which keeps that defensiveness without the empty state.
@@ -203,3 +199,11 @@ is corrected in one is worse than a rule that was never written down.
 ---
 
 *Footnote (2026-10-13, #3058): the hosting this record cites, `render.yaml`, is retired (Render was replaced by the Hetzner box in 2026-09). The argument above still holds as written; `deploy/docker-compose.yml` is now the file that declares the single backend instance.*
+
+## Amendment (#3656)
+
+Section 2 has a bind overwrite the live era's fields; a bind is no longer the only writer of them. The population dial
+(`services/era.apply_dial_sides`) also writes the live era's fields, per key, after every
+bind and after a mod's flip. Both read the dial sides first and write with no `await`
+between the bind or commit and the field writes, so no request sees the era file's values
+in the gap.

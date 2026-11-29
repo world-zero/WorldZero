@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { MOBILE_QUERY } from '../useFormFactor'
+import { readStripped, sourceFiles, toRelative } from '../../test/sourceScan'
 
 // The phone values are a CSS media query; the hook is the other declaration of
 // "phone". They must not drift.
@@ -130,5 +131,22 @@ describe('phone vars the components read', () => {
       '--praxis-kicker-size': 'var(--text-lg)',
       '--praxis-plate-size': 'var(--text-title)',
     })
+  })
+})
+
+describe('phone-sized vars', () => {
+  it('every --detail-/--praxis-/--composer- var a .tsx reads is declared in some stylesheet', () => {
+    const declared = new Set(
+      sourceFiles({ match: /\.css$/ }).flatMap((f) =>
+        [...readFileSync(f, 'utf8').matchAll(/(--(?:detail|praxis|composer)-[\w-]+)\s*:/g)].map((m) => m[1]),
+      ),
+    )
+    const missing = sourceFiles().flatMap((f) =>
+      [...readStripped(f).matchAll(/var\((--(?:detail|praxis|composer)-[\w-]+)/g)]
+        .map((m) => m[1])
+        .filter((name) => !declared.has(name))
+        .map((name) => `${toRelative(f)}: ${name}`),
+    )
+    expect(missing).toEqual([])
   })
 })

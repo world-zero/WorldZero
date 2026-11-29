@@ -262,12 +262,23 @@ async def edit_comment(
     refuse_if_under_review(comment)
     body_text = _clean_body(body_text)
 
+    already = {m.mentioned_character_id for m in comment.mentions}
     comment.body_text = body_text
     comment.is_edited = True
-    await _reconcile_mentions(
-        comment, await _resolve_mentions(body_text, author, session), session
-    )
+    mentioned = await _resolve_mentions(body_text, author, session)
+    await _reconcile_mentions(comment, mentioned, session)
     await session.flush()
+    added = [c for c in mentioned if c.id not in already]
+    if added:
+        await notify_comment(
+            session,
+            author,
+            comment_id=comment.id,
+            praxis_id=comment.praxis_id,
+            task_id=comment.task_id,
+            mentioned=added,
+            notify_owners=False,
+        )
     return await get_comment(comment_id, session)
 
 
@@ -438,11 +449,16 @@ async def list_comment_outs(
 
 
 def build_comment_out(
-    comment: Comment, viewer_id: Optional[int] = None, *, censored: bool = False
+    comment: Comment,
+    viewer_id: Optional[int] = None,
+    *,
+    censored: bool = False,
+    reveal_note: bool = False,
 ) -> CommentOut:
     """API shape; needs created_by + mentions loaded. Shared by both routers.
 
-    The moderator's reason goes to the author alone. ``censored`` (#3867) drops
+    The moderator's reason goes to the author alone (and, with ``reveal_note``,
+    the admin route that just set it). ``censored`` (#3867) drops
     the body server-side: blanking it in the client would still ship it.
     """
     return CommentOut(
@@ -455,7 +471,11 @@ def build_comment_out(
         created_at=comment.created_at,
         updated_at=comment.updated_at,
         author=_author_out(comment.created_by),
-        admin_note=comment.admin_note if viewer_id == comment.created_by_id else None,
+        admin_note=(
+            comment.admin_note
+            if reveal_note or viewer_id == comment.created_by_id
+            else None
+        ),
         mentions=[
             CommentMentionOut(
                 character_id=mention.mentioned_character.id,

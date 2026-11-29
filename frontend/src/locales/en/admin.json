@@ -388,6 +388,7 @@
         "modLog": "Mod log"
       },
       "noneForCharacter": "No open reports about this character. Others are open; clear the filter to see them.",
+      "noneOnTab": "Nothing on this tab. This character has reports on the other tab.",
       "onlyCharacter": "Showing only reports about character #{{id}}.",
       "clearCharacter": "Show all",
       "recent": {
@@ -559,6 +560,7 @@
       },
       "on": "on",
       "off": "off",
+      "none": "none",
       "default": "Launch default",
       "changedBy": "{{who}} · {{when}}",
       "result": "{{rule}} is now on {{side}}. It was announced in the feed and logged.",

@@ -34,11 +34,21 @@ describe('Small world', () => {
     api.getSmallWorld.mockResolvedValue(dials())
     renderTab()
     expect(await screen.findByText('31 h')).toBeTruthy()
+    expect(screen.getByText('none')).toBeTruthy()
+    expect(screen.queryByText('0 h')).toBeNull()
     expect(screen.getByText('1 task · 10 points')).toBeTruthy()
     expect(screen.getByText('2 tasks · 50 points')).toBeTruthy()
     expect(screen.getByText(/Rook/)).toBeTruthy()
     const group = screen.getByRole('radiogroup', { name: 'Post cooldown' })
     expect(group.querySelector('[aria-checked="true"]')?.textContent).toBe('Small world')
+  })
+
+  it('a zero invitation threshold renders instead of being dropped', async () => {
+    api.getSmallWorld.mockResolvedValue([
+      dial('invitation', 'small', { invitation_task_threshold: 0, invitation_point_threshold: 0 }, { invitation_task_threshold: 2, invitation_point_threshold: 50 }),
+    ])
+    renderTab()
+    expect(await screen.findByText('0 tasks · 0 points')).toBeTruthy()
   })
 
   it('a switch PUTs just that dial and shows the result with a Mod log link', async () => {

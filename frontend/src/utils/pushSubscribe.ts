@@ -1,4 +1,5 @@
-import { apiPost } from '../api/client'
+import { ApiError } from '../api/apiError'
+import { apiDelete, apiPost } from '../api/client'
 import { isIphoneSafari, isStandalone } from './installPrompt'
 
 function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
@@ -44,10 +45,36 @@ export async function subscribePush(
       applicationServerKey: keyBytes(vapidPublicKey),
     }))
   const { endpoint, keys } = sub.toJSON()
-  await apiPost('/push/subscriptions', {
-    body: { endpoint: endpoint!, keys: { p256dh: keys!.p256dh, auth: keys!.auth } },
-  })
+  try {
+    await apiPost('/push/subscriptions', {
+      body: { endpoint: endpoint!, keys: { p256dh: keys!.p256dh, auth: keys!.auth } },
+    })
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 422) {
+      await sub.unsubscribe()
+      return 'unsupported'
+    }
+    throw err
+  }
   return 'ok'
+}
+
+/** Call before logout: the server delete needs the session. Never blocks sign-out. */
+export async function unsubscribePush(): Promise<void> {
+  try {
+    if (!pushSupported()) return
+    const reg = await navigator.serviceWorker.getRegistration()
+    const sub = await reg?.pushManager.getSubscription()
+    if (!sub) return
+    try {
+      await apiDelete('/push/subscriptions', { body: { endpoint: sub.endpoint } })
+    } finally {
+      // Unsubscribe even when the delete fails, or a shared phone keeps this account's pushes.
+      await sub.unsubscribe()
+    }
+  } catch (err) {
+    console.warn('push unsubscribe on sign-out failed', err)
+  }
 }
 
 /** Why push cannot turn on, or ok. Priority: server, then device, then browser. */

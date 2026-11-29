@@ -418,7 +418,9 @@ export default function ReportsTab({ onViewAccount }: { onViewAccount: (search: 
   if (shown.length === 0) {
     body =
       character && praxes.length + comments.length > 0 ? (
-        <p className="rp-muted">{t('console.reports.noneForCharacter')}</p>
+        <p className="rp-muted">
+          {t(items.length > 0 ? 'console.reports.noneOnTab' : 'console.reports.noneForCharacter')}
+        </p>
       ) : (
         <Calm last={recent[0]} newestPraxisId={newestPraxisId} />
       )

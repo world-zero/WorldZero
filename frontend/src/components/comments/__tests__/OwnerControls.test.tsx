@@ -49,6 +49,7 @@ const COMMENT: CommentOut = {
 function makeOwner(overrides: Partial<OwnerEdit> = {}): OwnerEdit {
   return {
     isOwner: true,
+    canEdit: true,
     editing: false,
     confirming: false,
     draft: COMMENT.body_text,
@@ -79,6 +80,12 @@ describe('OwnerControls', () => {
   it('renders edit + delete for the author (resting)', () => {
     const html = renderToStaticMarkup(<OwnerControls owner={makeOwner()} />)
     expect(html).toContain('edit')
+    expect(html).toContain('delete')
+  })
+
+  it('hides edit but keeps delete on a removed comment', () => {
+    const html = renderToStaticMarkup(<OwnerControls owner={makeOwner({ canEdit: false })} />)
+    expect(html).not.toContain('aria-label="edit"')
     expect(html).toContain('delete')
   })
 

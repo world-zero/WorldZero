@@ -256,7 +256,7 @@ export function DefaultComment(props: CommentProps & { edge?: React.ReactNode })
   )
 }
 
-function CommentRow({
+export function CommentRow({
   comment,
   onEdited,
   onWithdrawn,

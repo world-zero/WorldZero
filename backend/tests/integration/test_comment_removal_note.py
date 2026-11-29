@@ -102,3 +102,27 @@ async def test_hidden_comment_can_still_be_made_visible(
     assert shown.status_code == 200, shown.text
     seen = (await client.get(url, headers=auth_headers)).json()
     assert [c["id"] for c in seen] == [cid]
+
+
+@pytest.mark.asyncio
+async def test_removing_without_a_note_tells_the_author_nothing(
+    client, account, character2, praxis_solo, auth_headers, auth_headers2, db_session
+):
+    url, cid = await _comment(client, account, praxis_solo, auth_headers2, db_session)
+    done = await _moderate(client, cid, "hidden", auth_headers)
+    assert done.json()["admin_note"] is None
+    assert (await client.get(url, headers=auth_headers2)).json() == []
+
+
+@pytest.mark.asyncio
+async def test_the_mod_sees_the_note_they_set_and_keep_clears_it(
+    client, account, character2, praxis_solo, auth_headers, auth_headers2, db_session
+):
+    url, cid = await _comment(client, account, praxis_solo, auth_headers2, db_session)
+    removed = await _moderate(client, cid, "hidden", auth_headers, NOTE)
+    assert removed.json()["admin_note"] == NOTE
+
+    kept = await _moderate(client, cid, "visible", auth_headers)
+    assert kept.json()["admin_note"] is None
+    (mine,) = (await client.get(url, headers=auth_headers2)).json()
+    assert mine["admin_note"] is None

@@ -116,7 +116,8 @@ describe('Reports', () => {
     expect((await screen.findByRole('tab', { name: 'Praxis 1' }))).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Comments 0' })).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: 'Comments 0' }))
-    expect(screen.getByText(/No open reports about this character/)).toBeTruthy()
+    expect(screen.getByText(/This character has reports on the other tab/)).toBeTruthy()
+    expect(screen.queryByText(/clear the filter/)).toBeNull()
     expect(screen.queryByText('No open reports.')).toBeNull()
   })
 
