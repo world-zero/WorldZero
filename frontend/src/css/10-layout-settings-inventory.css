@@ -87,6 +87,11 @@ footer.site-footer {
   [data-form-factor] > article:has(a[data-card-link]:active) {
     transform: scale(0.96);
   }
+  /* :active fires before the browser knows a touch is a scroll; the delay lets
+     a scroll cancel it. Only on the pressed state, so release snaps back. */
+  [data-form-factor] > article:has(a[data-card-link]:active) {
+    transition-delay: 100ms;
+  }
 }
 @media (pointer: coarse) and (prefers-reduced-motion: reduce) {
   .btn-primary:active:not(:disabled),

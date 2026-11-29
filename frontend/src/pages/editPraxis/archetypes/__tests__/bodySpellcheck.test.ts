@@ -26,6 +26,12 @@ describe("the composer body editor's spell check (#1978)", () => {
     );
   });
 
+  it("turns on iOS autocorrect and sentence capitals (#4345)", () => {
+    const attrs = facetValue({});
+    expect(attrs.some((a) => a.autocorrect === "on")).toBe(true);
+    expect(attrs.some((a) => a.autocapitalize === "sentences")).toBe(true);
+  });
+
   it("keeps the accessibility attributes it already carried", () => {
     const attrs = bodyContentAttributes({ id: "wow-body", ariaLabel: "Body" });
     expect(attrs["aria-labelledby"]).toBe("wow-body-label");

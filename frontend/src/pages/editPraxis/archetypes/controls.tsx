@@ -936,7 +936,13 @@ interface BodyTextareaSkin {
 export function bodyContentAttributes(
   skin: Pick<BodyTextareaSkin, "id" | "ariaLabel">,
 ): Record<string, string> {
-  const attributes: Record<string, string> = { spellcheck: "true" };
+  // CodeMirror hard-codes these off; iOS Safari reads them on a contenteditable.
+  const attributes: Record<string, string> = {
+    spellcheck: "true",
+    autocorrect: "on",
+    autocapitalize: "sentences",
+    writingsuggestions: "true",
+  };
   // `<label for>` does nothing for a contenteditable div.
   if (skin.id) attributes["aria-labelledby"] = `${skin.id}-label`;
   if (skin.ariaLabel) attributes["aria-label"] = skin.ariaLabel;
