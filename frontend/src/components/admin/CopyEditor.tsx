@@ -399,19 +399,21 @@ export default function CopyEditor() {
           <p className="card-meta">{t('copyEdit.typoFixes.hint')}</p>
           <ul className="card-meta">
             {typos.map((row) => (
-              <li key={rowId(row)}>
-                <div>
-                  {t('copyEdit.typoFixes.yours')}: <span>{row.mine}</span>
-                </div>
-                <div>
+              <li key={rowId(row)} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <span>
+                  {t('copyEdit.typoFixes.yours')}: <span className="normal-case">{row.mine}</span>
+                </span>
+                <span>
                   {t('copyEdit.typoFixes.shipped')}:{' '}
-                  {row.words.map((word, i) => (
-                    <span key={i}>
-                      {i > 0 && ' '}
-                      {row.changed[i] ? <mark>{word}</mark> : word}
-                    </span>
-                  ))}
-                </div>
+                  <span className="normal-case">
+                    {row.words.map((word, i) => (
+                      <span key={i}>
+                        {i > 0 && ' '}
+                        {row.changed[i] ? <mark>{word}</mark> : word}
+                      </span>
+                    ))}
+                  </span>
+                </span>
                 <button type="button" onClick={() => accept([row])} style={BUTTON} className="label-caption">
                   {t('copyEdit.typoFixes.acceptOne')}
                 </button>{' '}
