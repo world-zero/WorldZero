@@ -206,4 +206,6 @@ async def test_get_unsubscribe_redirect_keeps_a_hostile_token_in_its_param(
     resp = await client.get(
         "/email/unsubscribe", params={"token": "a&x=1"}, follow_redirects=False
     )
-    assert resp.headers["location"].endswith("/unsubscribe?token=a%26x%3D1")
+    assert resp.status_code == 303
+    base = settings.FRONTEND_URL.rstrip("/")
+    assert resp.headers["location"] == f"{base}/unsubscribe?token=a%26x%3D1"

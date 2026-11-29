@@ -216,7 +216,7 @@ export default function PlayersDirectory({
                 {hasActiveFilter(filters) ? (
                   <FilterBarEmpty title={t('leaderboard.roster.empty')} onClearAll={clearFilters} />
                 ) : (
-                  <p className="text-center" style={{ color: 'var(--color-text-secondary)' }}>
+                  <p className="text-center text-[color:var(--color-text-secondary)]">
                     {t('leaderboard.roster.podiumOnly')}
                   </p>
                 )}

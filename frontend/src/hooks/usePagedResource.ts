@@ -106,6 +106,8 @@ export function usePagedResource<T>(
   const key = pageCacheKey(cached?.viewer ?? '', deps)
   const [stored, setWindow] = useState<PageWindow<T>>({ key, prior: [], offset: 0 })
   const { prior, offset } = windowFor(stored, key)
+  // Drop the old key's window for good, or returning to it would resurrect its stale rows.
+  if (stored.key !== key) setWindow({ key, prior: [], offset: 0 })
 
   // A deps change cancels the in-flight read (useResource), so a stale page never lands.
   const { data, loading, error, refetch } = useResource(

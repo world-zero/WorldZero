@@ -18,7 +18,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from config import settings
-from models.account import Account
+from models.account import Account, AccountStatus
 from models.character import Character, CharacterStatus
 from models.comment import Comment, CommentMention
 from models.praxis import ModerationStatus
@@ -337,6 +337,17 @@ async def test_a_banned_recipient_gets_no_push(
     await db_session.flush()
     await _comment(db_session, character2, praxis=praxis)
     assert len(_queued(db_session)) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_suspended_account_gets_no_push(
+    db_session, account, character2, comment_world
+):
+    _, praxis = comment_world
+    account.status = AccountStatus.suspended
+    await db_session.flush()
+    await _comment(db_session, character2, praxis=praxis)
+    assert _queued(db_session) == []
 
 
 @pytest.mark.asyncio

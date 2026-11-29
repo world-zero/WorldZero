@@ -31,7 +31,7 @@ from models.praxis import MediaItem, Praxis, PraxisType
 from schemas.base import WireModel
 from schemas.comment import FlagIn
 from schemas.google_photos import GooglePhotosIngestIn
-from schemas.params import Id, Page
+from schemas.params import Id, Int32, Page
 from schemas.praxis import (
     MediaItemOut,
     MediaSensitiveIn,
@@ -334,7 +334,7 @@ async def submit_praxis_route(
 async def upload_media_route(
     praxis_id: Id,
     file: UploadFile = File(...),
-    display_order: Optional[int] = Form(None),
+    display_order: Optional[Int32] = Form(None),
     sensitive: bool = Form(False),
     character: Character = Depends(get_current_character),
     session: AsyncSession = Depends(get_db, scope="function"),

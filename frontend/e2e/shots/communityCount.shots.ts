@@ -27,16 +27,9 @@ for (const viewport of ['mobile', 'desktop'] as const) {
           await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
         }
         await page.setViewportSize(SIZES[viewport])
-        // The shots server is not on a CORS-allowed port, so the stub answers CORS itself.
-        await page.route(`${API}/leaderboard**`, (route) => {
-          const headers = {
-            'access-control-allow-origin': route.request().headers().origin ?? '*',
-            'access-control-allow-credentials': 'true',
-            'access-control-allow-headers': '*',
-          }
-          if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
-          return route.fulfill({ json: Array.from({ length: n }, (_, i) => player(i + 1)), headers })
-        })
+        await page.route(`${API}/leaderboard**`, (route) =>
+          route.fulfill({ json: Array.from({ length: n }, (_, i) => player(i + 1)) }),
+        )
         await page.goto('/leaderboard')
         await expect(page.getByText(`${n} players`)).toBeVisible()
         await settle(page)
