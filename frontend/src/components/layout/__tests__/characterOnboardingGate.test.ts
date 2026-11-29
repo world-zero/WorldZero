@@ -16,8 +16,8 @@ describe('characterRedirectTarget with acceptance on file', () => {
     expect(characterRedirectTarget(false, true, false, true, '/settings')).toBeNull()
   })
 
-  it('does not bounce a character-less account away from /characters/create', () => {
-    expect(characterRedirectTarget(false, true, false, true, '/characters/create')).toBeNull()
+  it('sends an accepted character-less account on /characters/create into the flow', () => {
+    expect(characterRedirectTarget(false, true, false, true, '/characters/create')).toBe('/start')
   })
 
   it('still bounces a character-less account away from every other route', () => {
@@ -71,16 +71,15 @@ describe('characterRedirectTarget', () => {
     }
   })
 
-  it('sends an accepted, character-less account to creation, and lets it reach /start', () => {
-    expect(characterRedirectTarget(false, true, false, true, '/tasks')).toBe('/characters/create')
+  it('sends an accepted, character-less account into the flow, and lets it reach /start', () => {
+    expect(characterRedirectTarget(false, true, false, true, '/tasks')).toBe('/start')
     expect(characterRedirectTarget(false, true, false, true, '/start')).toBeNull()
-    expect(characterRedirectTarget(false, true, false, true, '/characters/create')).toBeNull()
   })
 
   it('leaves an accepted, character-less account to the flow while the hand-off mark is pending', () => {
     expect(characterRedirectTarget(false, true, false, true, '/', true)).toBeNull()
     expect(characterRedirectTarget(false, true, false, true, '/tasks', true)).toBeNull()
-    expect(characterRedirectTarget(false, true, false, true, '/tasks', false)).toBe('/characters/create')
+    expect(characterRedirectTarget(false, true, false, true, '/tasks', false)).toBe('/start')
     expect(characterRedirectTarget(false, true, false, false, '/tasks', true)).toBe('/start')
   })
 
