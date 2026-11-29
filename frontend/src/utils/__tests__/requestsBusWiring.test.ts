@@ -87,6 +87,12 @@ const PRAXIS_WRITES: ReadonlyArray<{
     call: () => praxisApi.uploadPraxisMediaBatch(7, [new File([], 'a.png')]),
   },
   {
+    name: 'setPraxisMediaSensitive',
+    rings: false,
+    why: 'a display flag on one media item; no obligation changes',
+    call: () => praxisApi.setPraxisMediaSensitive(7, 3, true),
+  },
+  {
     name: 'deletePraxisMedia',
     rings: false,
     why: 'same as the uploads, from the other direction',
