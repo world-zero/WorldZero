@@ -261,6 +261,10 @@ class MediaItem(CreatedAtMixin, Base):
     )
     file_path: Mapped[str] = mapped_column(String, nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Shown blurred until revealed. Set by the poster or a mod, never by a flag.
+    sensitive: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false"), nullable=False
+    )
 
     praxis: Mapped["Praxis"] = relationship(
         "Praxis", foreign_keys=[praxis_id], back_populates="media_items", lazy="raise"

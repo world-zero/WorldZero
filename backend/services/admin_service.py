@@ -1112,3 +1112,23 @@ async def roll_into_era(
         tasks_reactivated=len(to_reactivate),
         tasks_created=tasks_created,
     )
+
+
+async def set_media_sensitive(
+    media_id: int, sensitive: bool, session: AsyncSession, *, actor_id: int
+) -> MediaItemOut:
+    """Mod blur on/off for any media item; logged against its praxis."""
+    item = await session.get(MediaItem, media_id)
+    if item is None:
+        raise_coded(404, ErrorCode.media_item_not_found, "Media item not found.")
+    item.sensitive = sensitive
+    await session.flush()
+    await log_mod_action(
+        session,
+        actor_id,
+        "media_sensitive" if sensitive else "media_unsensitive",
+        "praxis",
+        item.praxis_id,
+        f"media {item.id}",
+    )
+    return media_item_out(item)

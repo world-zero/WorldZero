@@ -100,6 +100,7 @@ async def build_current_user(
         is_owner=is_owner,
         permissions=[p for p in Permission if p in permissions],
         has_accepted_terms=has_accepted_terms,
+        show_sensitive_media=account.show_sensitive_media,
         can_create_additional_character=eligibility.can_create_additional_character,
         can_start_as_albescent=eligibility.can_start_as_albescent,
         character_creation_banned=eligibility.character_creation_banned,

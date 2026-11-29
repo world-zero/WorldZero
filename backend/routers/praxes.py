@@ -334,6 +334,7 @@ async def upload_media_route(
     praxis_id: Id,
     file: UploadFile = File(...),
     display_order: Optional[int] = Form(None),
+    sensitive: bool = Form(False),
     character: Character = Depends(get_current_character),
     session: AsyncSession = Depends(get_db, scope="function"),
 ):
@@ -349,6 +350,7 @@ async def upload_media_route(
     media_item = await process_and_save_media(
         file, praxis_id, character.id, display_order
     )
+    media_item.sensitive = sensitive
     session.add(media_item)
     await session.flush()
     await session.refresh(media_item)
@@ -395,6 +397,7 @@ async def ingest_google_photos_route(
 async def upload_media_batch_route(
     praxis_id: Id,
     files: List[UploadFile] = File(...),
+    sensitive: bool = Form(False),
     character: Character = Depends(get_current_character),
     session: AsyncSession = Depends(get_db, scope="function"),
 ):
@@ -419,7 +422,30 @@ async def upload_media_batch_route(
         character_id=character.id,
         session=session,
         era=CURRENT_ERA,
+        sensitive=sensitive,
     )
+
+
+@router.patch("/{praxis_id}/media/{media_id}", response_model=MediaItemOut)
+async def set_media_sensitive_route(
+    praxis_id: Id,
+    media_id: Id,
+    data: MediaSensitiveIn,
+    character: Character = Depends(get_current_character),
+    session: AsyncSession = Depends(get_db, scope="function"),
+):
+    praxis = await get_praxis_settling_consensus_for_member(
+        praxis_id, character.id, "edit media on", session, CURRENT_ERA, lock=True
+    )
+    refuse_if_under_review(praxis)
+    refuse_live_collab_media(praxis)
+    media_item = await session.get(MediaItem, media_id)
+    if media_item is None or media_item.praxis_id != praxis_id:
+        raise_coded(404, ErrorCode.media_item_not_found, "Media item not found.")
+    media_item.sensitive = data.sensitive
+    await session.flush()
+    await on_member_edit(praxis, session)
+    return media_item_out(media_item)
 
 
 @router.delete("/{praxis_id}/media/{media_id}", status_code=204)

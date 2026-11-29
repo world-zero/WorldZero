@@ -29,6 +29,7 @@ class CurrentUser(WireModel):
     permissions: list[Permission] = []
     # Accepted the CURRENT terms version (#3468).
     has_accepted_terms: bool = False
+    show_sensitive_media: bool = False
     # Server-side capability flags. Admin forces propose/see flags True; the
     # eligibility flags have their own rules (see character_capabilities).
     can_create_additional_character: bool = False
@@ -103,3 +104,7 @@ class DevLoginOut(WireModel):
     character_name: Optional[str] = None
     faction_slug: Optional[str] = None
     draft_praxis_id: Optional[int] = None
+
+
+class MediaPrefsIn(WireModel):
+    show_sensitive_media: bool

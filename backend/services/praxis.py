@@ -852,6 +852,7 @@ async def add_media_batch(
     character_id: int,
     session: AsyncSession,
     era: EraConfig = CURRENT_ERA,
+    sensitive: bool = False,
 ) -> List[MediaUploadResultOut]:
     """Save N uploads onto one praxis, returning a per-file outcome per upload.
 
@@ -875,6 +876,7 @@ async def add_media_batch(
             media_item = await process_and_save_media(
                 upload, praxis.id, character_id, display_order
             )
+            media_item.sensitive = sensitive
             session.add(media_item)
             await session.flush()
             await session.refresh(media_item)
