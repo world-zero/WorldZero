@@ -81,6 +81,11 @@ class Account(TimestampMixin, Base):
         JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
     )
 
+    # Viewer setting: show sensitive-marked media unblurred.
+    show_sensitive_media: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false"), nullable=False
+    )
+
     # The account's last first-time praxis seal (#3474); the daily cap reads it.
     last_praxis_posted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

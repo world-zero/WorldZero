@@ -34,7 +34,15 @@ from models.duel import Duel, DuelStatus
 from models.faction import Faction
 from models.flag import Flag
 from models.meta_task import PraxisMetaTask
-from models.praxis import ModerationStatus, Praxis, PraxisMember, PraxisStatus
+from models.praxis import (
+    MediaItem,
+    ModerationStatus,
+    Praxis,
+    PraxisMember,
+    PraxisStatus,
+)
+from schemas.praxis import MediaItemOut
+from services.media import media_item_out
 from models.task import Task, TaskStatus
 from models.vote import Vote
 from schemas.admin import (
@@ -1112,3 +1120,23 @@ async def roll_into_era(
         tasks_reactivated=len(to_reactivate),
         tasks_created=tasks_created,
     )
+
+
+async def set_media_sensitive(
+    media_id: int, sensitive: bool, session: AsyncSession, *, actor_id: int
+) -> MediaItemOut:
+    """Mod blur on/off for any media item; logged against its praxis."""
+    item = await session.get(MediaItem, media_id)
+    if item is None:
+        raise_coded(404, ErrorCode.media_item_not_found, "Media item not found.")
+    item.sensitive = sensitive
+    await session.flush()
+    await log_mod_action(
+        session,
+        actor_id,
+        "media_sensitive" if sensitive else "media_unsensitive",
+        "praxis",
+        item.praxis_id,
+        f"media {item.id}",
+    )
+    return media_item_out(item)

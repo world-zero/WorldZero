@@ -10,7 +10,7 @@ const render = (displayPath: string | null) =>
       accent="red"
       praxis={aPraxisCard({
         media_items: [
-          { id: 1, praxis_id: 1, type: "image", file_path: "a/p.jpg", display_path: displayPath, display_order: 0, created_at: "2026-01-01T00:00:00Z" },
+          { id: 1, praxis_id: 1, type: "image", file_path: "a/p.jpg", display_path: displayPath, display_order: 0, sensitive: false, created_at: "2026-01-01T00:00:00Z" },
         ],
       })}
     />,

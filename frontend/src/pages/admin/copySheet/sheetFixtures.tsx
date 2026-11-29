@@ -173,6 +173,7 @@ export const mockUser: CurrentUser = {
   level_jump_reach: 0,
   level_jump_available: false,
   task_browse_defaults_to_eligible: false,
+  show_sensitive_media: false,
 }
 
 const SAMPLE_MEMBERS: PraxisMemberOut[] = [
@@ -223,7 +224,7 @@ const SAMPLE_MEDIA: MediaItemOut[] = [
     type: 'image',
     file_path: 'media/praxis/501/sapling.jpg',
     display_path: null,
-    display_order: 0,
+    display_order: 0, sensitive: false,
     created_at: NOW,
   },
 ]

@@ -208,7 +208,7 @@ describe("the drift stops at user media on this page too (#1942)", () => {
     type: "image" as const,
     file_path: "proofs/estuary.png",
     display_path: null,
-    display_order: 0,
+    display_order: 0, sensitive: false,
     created_at: "2026-01-01T00:00:00Z",
   };
 

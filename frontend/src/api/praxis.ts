@@ -240,7 +240,7 @@ export async function uploadPraxisMedia(id: number, file: File): Promise<MediaIt
   const { data } = await apiPost('/praxes/{praxis_id}/media', {
     params: { path: { praxis_id: id } },
     // `display_order` omitted: server appends after the praxis's highest order.
-    body: form as unknown as { display_order?: number | null; file: string },
+    body: form as unknown as { display_order?: number | null; file: string; sensitive: boolean },
   })
   return data
 }
@@ -264,7 +264,7 @@ export async function uploadPraxisMediaBatch(
   for (const file of files) form.append('files', file)
   const { data } = await apiPost('/praxes/{praxis_id}/media/batch', {
     params: { path: { praxis_id: id } },
-    body: form as unknown as { files: string[] },
+    body: form as unknown as { files: string[]; sensitive: boolean },
   })
   return data
 }

@@ -14,6 +14,7 @@ class MediaItemOut(WireModel):
     type: MediaType
     file_path: str
     display_order: int
+    sensitive: bool = False
     created_at: datetime
     # Smaller copy for cards and tiles; null when none was made. Set by
     # services.media.media_item_out, not from the row.
@@ -226,3 +227,7 @@ class PraxisInviteCreate(WireModel):
 
 class PraxisVoteIn(WireModel):
     value: int
+
+
+class MediaSensitiveIn(WireModel):
+    sensitive: bool

@@ -11,7 +11,7 @@ from models.account import Account
 from models.praxis import PraxisStatus
 from schemas.activity_feed import ACTIVITY_FEED_ITEM_ADAPTER
 from schemas.airports import NearbyAirportsOut
-from schemas.auth import CurrentUser
+from schemas.auth import CurrentUser, MediaPrefsIn
 from schemas.character import ActiveCharacterIn, RosterCharacterOut
 from schemas.notification_prefs import (
     NotificationPrefOut,
@@ -150,6 +150,17 @@ async def save_my_notification_prefs(
     )
     await session.commit()
     return _prefs_out(account.notification_prefs)
+
+
+@router.put("/media-prefs", response_model=MediaPrefsIn)
+async def save_my_media_prefs(
+    body: MediaPrefsIn,
+    account: Account = Depends(get_current_account),
+    session: AsyncSession = Depends(get_db, scope="function"),
+) -> MediaPrefsIn:
+    account.show_sensitive_media = body.show_sensitive_media
+    await session.commit()
+    return body
 
 
 @router.get("/invited-factions", response_model=list[str])

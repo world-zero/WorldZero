@@ -66,7 +66,12 @@ from schemas.admin import (
 )
 from schemas.params import Id
 from schemas.task import TaskOut
-from schemas.praxis import PraxisCardOut, PraxisOut
+from schemas.praxis import (
+    MediaItemOut,
+    MediaSensitiveIn,
+    PraxisCardOut,
+    PraxisOut,
+)
 from schemas.comment import CommentModerationIn, CommentOut
 from services.account_deletion import clear_carried_ban
 from services.mod_log import list_mod_actions, list_mod_actors
@@ -76,6 +81,7 @@ from services.comment import build_comment_out, list_flagged_comments, moderate_
 from services.task import build_task_out, in_progress_counts_for_tasks
 from services.admin_service import (
     admin_edit_task,
+    set_media_sensitive,
     apply_ban,
     archive_message,
     authors_for_moderation,
@@ -386,6 +392,18 @@ async def admin_moderate_praxis(
         praxis_id, data.status, data.admin_note, session, actor_id=admin.id
     )
     return await build_praxis_out(praxis, session, viewer=viewer)
+
+
+@router.patch("/media/{media_id}/sensitive", response_model=MediaItemOut)
+async def admin_set_media_sensitive(
+    media_id: Id,
+    data: MediaSensitiveIn,
+    admin: Account = Depends(require_permission(Permission.handle_reports)),
+    session: AsyncSession = Depends(get_db, scope="function"),
+):
+    return await set_media_sensitive(
+        media_id, data.sensitive, session, actor_id=admin.id
+    )
 
 
 @router.get("/comments/flagged", response_model=list[FlaggedCommentOut])
