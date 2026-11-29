@@ -257,9 +257,8 @@ async def edit_comment(
 ) -> Comment:
     comment = await get_comment(comment_id, session)
     if comment.created_by_id != author.id:
-        raise HTTPException(
-            status_code=403, detail="Cannot edit another character's comment."
-        )
+        # Same answer as a missing id, so a stranger can't probe for ids.
+        raise HTTPException(status_code=404, detail="Comment not found.")
     refuse_if_under_review(comment)
     body_text = _clean_body(body_text)
 
@@ -278,9 +277,8 @@ async def withdraw_comment(
     """Author soft-delete."""
     comment = await get_comment(comment_id, session)
     if comment.created_by_id != author.id:
-        raise HTTPException(
-            status_code=403, detail="Cannot delete another character's comment."
-        )
+        # Same answer as a missing id, so a stranger can't probe for ids.
+        raise HTTPException(status_code=404, detail="Comment not found.")
     comment.is_withdrawn = True
     await session.flush()
 
