@@ -70,7 +70,7 @@ from schemas.vote import VoteCastOut, VoteOut, VoteTallyOut, ViewerStatsOut
 from services.collab_consensus import on_member_edit
 from services.scoring import compute_votes_available
 from services.praxis import (
-    _next_media_display_order,
+    next_media_display_order,
     add_media_batch,
     can_view_praxis,
     cancel_invite,
@@ -345,7 +345,7 @@ async def upload_media_route(
     refuse_if_under_review(praxis)
     refuse_live_collab_media(praxis)
     if display_order is None:
-        display_order = await _next_media_display_order(praxis_id, session)
+        display_order = await next_media_display_order(praxis_id, session)
     media_item = await process_and_save_media(
         file, praxis_id, character.id, display_order
     )
