@@ -208,6 +208,10 @@
       "heading": "Typo fixes waiting",
       "hint": "The shipped wording fixes a typo in your copy. Accepting keeps your edit locked and takes the fixed spelling.",
       "acceptAll": "accept all",
+      "yours": "Yours",
+      "shipped": "Shipped",
+      "acceptOne": "accept",
+      "leave": "leave out of accept all",
       "error": "Could not accept every fix. The ones left are still listed."
     }
   },

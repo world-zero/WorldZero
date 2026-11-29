@@ -46,6 +46,41 @@ describe('Typo fixes waiting', () => {
   })
 })
 
+describe('Typo fixes waiting, per row', () => {
+  const KEY2 = 'loading'
+  beforeEach(() => {
+    i18n.addResource('en', NS, KEY, 'Wrold Zero')
+    i18n.addResource('en', NS, KEY2, 'Loadnig…')
+    overriddenKeys.add(`${NS}:${KEY}`)
+    overriddenKeys.add(`${NS}:${KEY2}`)
+  })
+  afterEach(() => {
+    i18n.addResource('en', NS, KEY2, shippedValue(NS, KEY2))
+    overriddenKeys.delete(`${NS}:${KEY2}`)
+  })
+
+  it('shows her value beside the shipped one', () => {
+    render(<CopyEditor />)
+    expect(screen.getByText('Wrold Zero')).toBeTruthy()
+    expect(screen.getByText('World').tagName).toBe('MARK')
+  })
+
+  it('per-row accept writes only that row', async () => {
+    render(<CopyEditor />)
+    fireEvent.click(screen.getAllByText('accept')[0])
+    await waitFor(() => expect(putCopyOverride).toHaveBeenCalledTimes(1))
+    expect(putCopyOverride).toHaveBeenCalledWith(expect.objectContaining({ key: KEY, value: 'World Zero' }))
+  })
+
+  it('accept all skips a row left out', async () => {
+    render(<CopyEditor />)
+    fireEvent.click(screen.getAllByRole('checkbox')[0])
+    fireEvent.click(screen.getByText('accept all'))
+    await waitFor(() => expect(putCopyOverride).toHaveBeenCalledTimes(1))
+    expect(putCopyOverride).toHaveBeenCalledWith(expect.objectContaining({ key: KEY2 }))
+  })
+})
+
 describe('Typo fixes waiting, late arrivals', () => {
   it('shows a row whose override loads after mount', async () => {
     render(<CopyEditor />)
