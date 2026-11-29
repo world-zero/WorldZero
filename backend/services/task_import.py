@@ -20,6 +20,7 @@ from models.faction import Faction
 from models.task import Task, TaskStatus, TaskType
 from schemas.task import TaskCreate
 from services.faction_service import hidden_faction_slugs
+from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 
 # CSV columns, as written by the spreadsheet the game's tasks are drafted in.
@@ -293,7 +294,7 @@ async def import_tasks_from_csv(
     if created:
         # One row per import, aimed at its first task; the detail says how many.
         await log_mod_action(
-            session, admin.id, "task_import", "task", created[0].id,
+            session, admin.id, ModActionKind.task_import, ModTargetType.task, created[0].id,
             f"{len(created)} tasks",
         )
 

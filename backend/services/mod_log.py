@@ -12,7 +12,7 @@ from models.account import Account
 from models.character import Character
 from models.comment import Comment
 from models.era import Era
-from models.mod_action import ModAction
+from models.mod_action import ModAction, ModActionKind, ModTargetType
 from models.praxis import Praxis
 from models.task import Task
 
@@ -20,8 +20,8 @@ from models.task import Task
 async def log_mod_action(
     session: AsyncSession,
     actor_account_id: int,
-    action: str,
-    target_type: str,
+    action: ModActionKind,
+    target_type: ModTargetType,
     target_id: int,
     detail: Optional[str] = None,
 ) -> None:
@@ -43,14 +43,14 @@ def _kind_filter(kind: str):
     if kind == "reports":
         return or_(
             ModAction.target_type.in_(("praxis", "comment")),
-            ModAction.action == "remove_flagged",
+            ModAction.action == ModActionKind.remove_flagged,
         )
     if kind == "tasks":
         return ModAction.target_type == "task"
     if kind == "people":
         return and_(
             ModAction.target_type.in_(("character", "account", "message")),
-            ModAction.action != "remove_flagged",
+            ModAction.action != ModActionKind.remove_flagged,
         )
     if kind == "rules":
         return ModAction.target_type == "era"

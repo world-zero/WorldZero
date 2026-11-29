@@ -181,6 +181,28 @@ async def test_log_is_admin_only_newest_first_and_filterable(
 
 
 @pytest.mark.asyncio
+async def test_paging_splits_rows_and_total_counts_across_pages(
+    client, account, account2, auth_headers, db_session
+):
+    await make_admin(db_session, account)
+    for suspended in (True, False, True):
+        await client.post(
+            f"/admin/accounts/{account2.id}/suspend",
+            json={"suspended": suspended},
+            headers=auth_headers,
+        )
+
+    async def get(query):
+        return (await client.get(f"/admin/mod-log?{query}", headers=auth_headers)).json()
+
+    first, second = await get("limit=2"), await get("limit=2&offset=2")
+    assert [first["total"], second["total"]] == [3, 3]
+    assert [len(first["items"]), len(second["items"])] == [2, 1]
+    ids = [i["id"] for i in first["items"] + second["items"]]
+    assert ids == sorted(ids, reverse=True)
+
+
+@pytest.mark.asyncio
 async def test_page_filters_by_kind_actor_and_search_and_names_targets(
     client, account, account2, character2, active_task, auth_headers, db_session
 ):

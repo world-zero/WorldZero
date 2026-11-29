@@ -38,6 +38,7 @@ from services.era_gates import (
 from services.faction_service import hidden_faction_slugs, refuse_hidden_faction
 from services.level_jump import available_level_reach
 from services.meta_task import character_sees_metatasks
+from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 from services.scoring import compute_faction_multiplier
 from services.signup_eligibility import (
@@ -241,7 +242,7 @@ async def withdraw_proposal(
     task.status = TaskStatus.deleted
     await session.flush()
     await log_mod_action(
-        session, character.account_id, "task_withdraw", "task", task_id
+        session, character.account_id, ModActionKind.task_withdraw, ModTargetType.task, task_id
     )
 
 

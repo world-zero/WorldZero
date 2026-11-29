@@ -24,6 +24,7 @@ from models.character import Character
 from models.roles import OWNER_ROLE_NAME, AccountRole, Role
 from script_utils import add_env_argument, get_settings
 from services.admin_service import assign_or_revoke_role
+from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 
 ADMIN_ROLE_NAME = OWNER_ROLE_NAME
@@ -110,7 +111,8 @@ async def run(username: str, env: str, revoke: bool) -> None:
         )
         session.add(account_role)
         await log_mod_action(
-            session, account_id, "role_grant", "account", account_id, ADMIN_ROLE_NAME
+            session, account_id, ModActionKind.role_grant, ModTargetType.account, account_id,
+            ADMIN_ROLE_NAME,
         )
         await session.commit()
 

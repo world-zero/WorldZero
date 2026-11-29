@@ -27,6 +27,7 @@ from schemas.comment import CommentAuthor, CommentMentionOut, CommentOut
 from services.block_service import blocked_by
 from services.era import get_current_era_row, get_or_create_stats
 from services.era_gates import may_comment
+from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 from services.praxis import (
     account_already_flagged,
@@ -415,7 +416,8 @@ async def moderate_comment(
     comment.admin_note = note
     await session.flush()
     await log_mod_action(
-        session, actor_id, f"comment_{new_status}", "comment", comment_id, note
+        session, actor_id, ModActionKind(f"comment_{status.value}"), ModTargetType.comment,
+        comment_id, note
     )
     return await get_comment(comment_id, session)
 

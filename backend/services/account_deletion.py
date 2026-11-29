@@ -30,6 +30,7 @@ from models.push_subscription import PushSubscription
 from services.character import has_mod_banned_life, soft_delete_character
 from services.duel import _rescore
 from services.media import delete_stored_media
+from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 from services.praxis import cancel_pending_invites_for
 
@@ -174,7 +175,7 @@ async def clear_carried_ban(
     if tombstones:
         await session.flush()
         await log_mod_action(
-            session, actor_id, "clear_carried_ban", "account", account_id
+            session, actor_id, ModActionKind.clear_carried_ban, ModTargetType.account, account_id
         )
 
 
