@@ -40,6 +40,7 @@ import { taskRefMeta } from '../praxisDetail/shared'
 import { openSideFor, type DuelSideKey } from './openSide'
 import { casterVisible } from './reader'
 import { duelReaderTask, type DuelReaderState } from './useDuelReader'
+import './duelReader.css'
 
 /** Literals, not interpolated: `factionTokensDeclared.test.ts` must see them. */
 const PAPER = 'var(--duel-reader-paper)'
