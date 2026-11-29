@@ -8,19 +8,20 @@ export function useSharedSpectrum(anchor: RefObject<HTMLElement | null>): void {
     if (!sheet) return
     const sync = () => {
       const left = sheet.getBoundingClientRect().left + sheet.clientLeft
+      const marks = [...sheet.querySelectorAll<HTMLElement>('.spectrum-rule')]
+      const xs = marks.map((el) => el.getBoundingClientRect().left - left)
       sheet.style.setProperty('--spec-w', `${sheet.clientWidth}px`)
-      sheet.querySelectorAll<HTMLElement>('.spectrum-rule').forEach((el) => {
-        el.style.setProperty('--spec-x', `${el.getBoundingClientRect().left - left}px`)
-      })
+      marks.forEach((el, i) => el.style.setProperty('--spec-x', `${xs[i]}px`))
     }
     sync()
     const ro = new ResizeObserver(sync)
     ro.observe(sheet)
+    sheet.querySelectorAll('.spectrum-rule').forEach((el) => ro.observe(el))
     const mo = new MutationObserver(sync)
     mo.observe(sheet, { childList: true, subtree: true })
     return () => {
       ro.disconnect()
       mo.disconnect()
     }
-  })
+  }, [anchor])
 }
