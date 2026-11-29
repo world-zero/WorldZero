@@ -96,6 +96,7 @@ export function settleBatchResults(
 export async function uploadMediaInChunks(
   praxisId: number,
   files: File[],
+  sensitive = false,
 ): Promise<BatchUploadOutcome> {
   const uploaded: MediaItemOut[] = []
   const errors: string[] = []
@@ -103,7 +104,7 @@ export async function uploadMediaInChunks(
   for (const chunk of chunkForBatchUpload(files)) {
     let results
     try {
-      results = await uploadPraxisMediaBatch(praxisId, chunk)
+      results = await uploadPraxisMediaBatch(praxisId, chunk, sensitive)
     } catch (err) {
       for (const file of chunk) {
         errors.push(

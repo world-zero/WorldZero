@@ -581,6 +581,7 @@ export default function SnideEditPraxis({ state }: Props) {
               <FilePicker
                 fileError={state.fileError}
                 handleFileChange={state.handleFileChange}
+                sensitive={state}
                 pickFromGooglePhotos={state.pickFromGooglePhotos}
                 skin={{
                   buttonStyle: punkLabel({

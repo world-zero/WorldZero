@@ -497,6 +497,7 @@ export default function DefaultEditPraxis({ state, ornament }: Props) {
               <FilePicker
                 fileError={state.fileError}
                 handleFileChange={state.handleFileChange}
+                sensitive={state}
                 pickFromGooglePhotos={state.pickFromGooglePhotos}
                 skin={{
                   buttonStyle: composerLabelStyle({

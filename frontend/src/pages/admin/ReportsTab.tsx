@@ -11,10 +11,12 @@ import {
   moderateComment,
   moderatePraxis,
   removeFlaggedPraxes,
+  setMediaSensitiveAsMod,
   suspendAccount,
 } from '../../api/admin'
 import type { FlaggedCommentOut, FlaggedPraxisOut, FlagOut, ModActionOut } from '../../api/admin'
 import MediaGallery from '../../components/MediaGallery'
+import type { MediaItemOut } from '../../api/praxis'
 import { relativeTime } from '../../utils/dates'
 import { extractError } from '../../utils/errors'
 import { flagReasonLabel } from '../../utils/flagReasons'
@@ -71,6 +73,20 @@ function FlagFacts({ flags }: { flags: FlagOut[] }) {
   )
 }
 
+function ModSensitiveToggle({ item }: { item: MediaItemOut }) {
+  const { t } = useTranslation('admin')
+  const [on, setOn] = useState(item.sensitive)
+  return (
+    <button
+      type="button"
+      className="rp-btn"
+      onClick={() => void setMediaSensitiveAsMod(item.id, !on).then((m) => setOn(m.sensitive)).catch(() => {})}
+    >
+      {t(on ? 'console.reports.sensitiveOff' : 'console.reports.sensitiveOn')}
+    </button>
+  )
+}
+
 function PraxisReport({
   praxis,
   act,
@@ -103,8 +119,8 @@ function PraxisReport({
     <section aria-label={praxis.title || praxis.task_title} className="rp-card">
       <div className="rp-body">
         {praxis.media_items.length > 0 && (
-          <div className="rp-photo" role="img" aria-label={t('console.reports.photoAlt')}>
-            <MediaGallery media={praxis.media_items} />
+          <div className="rp-photo" role="group" aria-label={t('console.reports.photoAlt')}>
+            <MediaGallery media={praxis.media_items} actions={(item) => <ModSensitiveToggle item={item} />} />
           </div>
         )}
         <div className="rp-facts">

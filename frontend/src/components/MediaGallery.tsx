@@ -1,16 +1,20 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { MediaItemOut } from '../api/praxis'
 import { mediaUrl } from '../utils/media'
+import SensitiveMedia from './SensitiveMedia'
 
 interface Props {
   media: MediaItemOut[]
   /** 'column' (default) stacks items; 'grid' uses a responsive minmax(150px,1fr) grid for image specimens. */
   layout?: 'column' | 'grid'
+  /** Extra controls under each item (the mod blur toggle). */
+  actions?: (item: MediaItemOut) => ReactNode
 }
 
 /** Media gallery with rounded images and clean borders (Style Guide §12.5). */
-export default function MediaGallery({ media, layout = 'column' }: Props) {
+export default function MediaGallery({ media, layout = 'column', actions }: Props) {
   const { t } = useTranslation('praxis')
   if (media.length === 0) return null
 
@@ -26,14 +30,22 @@ export default function MediaGallery({ media, layout = 'column' }: Props) {
           : { display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }
       }
     >
-      {sorted.map((item) => {
+      {sorted.map((item) => (
+        <div key={item.id}>
+          <SensitiveMedia item={item}>{renderItem(item)}</SensitiveMedia>
+          {actions?.(item)}
+        </div>
+      ))}
+    </div>
+  )
+
+  function renderItem(item: MediaItemOut) {
         const src = mediaUrl(item.file_path)
         if (item.type === 'image') {
           // #1896: link to the full file (the browser's viewer beats a lightbox). `alt` is
           // empty (undescribed photos), so the link is named from the catalog.
           return (
             <a
-              key={item.id}
               href={src}
               target="_blank"
               rel="noreferrer"
@@ -60,7 +72,6 @@ export default function MediaGallery({ media, layout = 'column' }: Props) {
         if (item.type === 'video') {
           return (
             <video
-              key={item.id}
               src={src}
               controls
               style={{
@@ -74,7 +85,6 @@ export default function MediaGallery({ media, layout = 'column' }: Props) {
         if (item.type === 'audio') {
           return (
             <audio
-              key={item.id}
               src={src}
               controls
               className="w-full"
@@ -82,7 +92,5 @@ export default function MediaGallery({ media, layout = 'column' }: Props) {
           )
         }
         return null
-      })}
-    </div>
-  )
+  }
 }

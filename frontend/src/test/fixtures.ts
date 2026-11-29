@@ -363,6 +363,9 @@ export const anEditPraxisState = (
   handleFileChange: noop,
   pickFromGooglePhotos: async () => {},
   removeMedia: asyncNoop,
+  uploadSensitive: false,
+  setUploadSensitive: noop,
+  setMediaSensitive: asyncNoop,
 
   pendingImage: null,
   confirmImageEdit: asyncNoop,

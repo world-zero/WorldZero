@@ -300,6 +300,8 @@
       "proofButtonMobile": "Take or choose a photo",
       "recapPoints_one": "{{points}} point",
       "recapPoints_other": "{{points}} points",
+      "sensitiveNext": "Mark new uploads as sensitive",
+      "sensitiveItem": "Sensitive: {{name}}",
       "proofHelper": "Photos, clips or receipts — max 50 MB each.",
       "submit": "Submit",
       "submitBusy": "Submitting…",

@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './client'
+import { apiGet, apiPost, apiPut } from './client'
 import { API_BASE_URL } from './baseUrl'
 import type { components } from './generated/schema'
 import { noteEraStamp } from '../utils/cacheEpoch'
@@ -74,4 +74,8 @@ export async function startFresh(): Promise<void> {
 /** Dev-only: log in as a test account without Google OAuth */
 export async function devLogin(): Promise<void> {
   await apiPost('/auth/dev-login')
+}
+
+export async function saveMediaPrefs(showSensitiveMedia: boolean): Promise<void> {
+  await apiPut('/me/media-prefs', { body: { show_sensitive_media: showSensitiveMedia } })
 }

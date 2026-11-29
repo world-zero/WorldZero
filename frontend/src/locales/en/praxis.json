@@ -27,6 +27,9 @@
       "voted": "Voted"
     }
   },
+  "sensitive": {
+    "reveal": "Sensitive media. Tap to show."
+  },
   "gallery": {
     "openImage": "View full-size image"
   },

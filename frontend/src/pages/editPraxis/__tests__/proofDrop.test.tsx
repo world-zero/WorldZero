@@ -109,7 +109,7 @@ describe("a file dropped on the Proof control", () => {
     await Promise.resolve();
 
     expect(drop.defaultPrevented).toBe(true);
-    expect(uploadMock).toHaveBeenCalledWith(3, files);
+    expect(uploadMock).toHaveBeenCalledWith(3, files, false);
   });
 
   it("is refused with the line a browsed oversized file gets", () => {
@@ -150,7 +150,7 @@ describe("a file dropped on the Proof control", () => {
       count: 1,
       names: "holiday.png",
     });
-    expect(uploadMock).toHaveBeenCalledWith(3, [clip]);
+    expect(uploadMock).toHaveBeenCalledWith(3, [clip], false);
   });
 
   it("refuses a folder dropped alone, and asks the server nothing (#3135)", () => {

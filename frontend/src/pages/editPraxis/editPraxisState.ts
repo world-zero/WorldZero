@@ -42,6 +42,9 @@ export interface EditPraxisState {
   /** Google Photos source (#559); the signal abandons the pick. */
   pickFromGooglePhotos: (signal: AbortSignal) => Promise<void>;
   removeMedia: (item: MediaItemOut) => Promise<void>;
+  uploadSensitive: boolean;
+  setUploadSensitive: (value: boolean) => void;
+  setMediaSensitive: (item: MediaItemOut, sensitive: boolean) => Promise<void>;
 
   // Image edit stage (#514): images go through ImageEditModal one at a time;
   // video/audio skip it. `pendingImage` is null when the queue is empty.

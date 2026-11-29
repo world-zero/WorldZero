@@ -58,7 +58,7 @@ describe('uploadMediaInChunks', () => {
     const outcome = await uploadMediaInChunks(7, files)
 
     expect(batchMock).toHaveBeenCalledTimes(1)
-    expect(batchMock).toHaveBeenCalledWith(7, files)
+    expect(batchMock).toHaveBeenCalledWith(7, files, false)
     expect(outcome.uploaded.map((item) => item.id)).toEqual([1, 2, 3, 4, 5])
     expect(outcome.errors).toEqual([])
   })

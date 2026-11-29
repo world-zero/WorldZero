@@ -12,6 +12,7 @@ import { isDuelPraxis } from "../../utils/praxis";
 import { mediaUrl } from "../../utils/media";
 import FactionAvatar from "../avatar/FactionAvatar";
 import VoteUI from "../vote/VoteUI";
+import SensitiveMedia from "../SensitiveMedia";
 import { formatDate } from "../../utils/dates";
 
 /**
@@ -756,6 +757,7 @@ export function PraxisMediaGallery({
               background: paper,
             }}
           >
+            <SensitiveMedia item={item}>
             {item.type === "image" ? (
               <img
                 src={mediaUrl(item.display_path ?? item.file_path)}
@@ -785,6 +787,7 @@ export function PraxisMediaGallery({
                 </span>
               </span>
             )}
+            </SensitiveMedia>
             {showOverflow && (
               <span
                 className="flex items-center justify-center"
