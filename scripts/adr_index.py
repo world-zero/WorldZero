@@ -11,7 +11,7 @@ Header contract: every `docs/adr/NNNN-*.md` opens with exactly
     **Status:** <status>
     **Date:** YYYY-MM-DD
 
-where `<status>` is `Accepted`, `Reversed`, `Deferred to Era 2`,
+where `<status>` is `Accepted`, `Reversed`, `Deferred`,
 `Superseded by ADR-NNNN` or `Amended by ADR-NNNN` (the last two take a comma-separated list). Which clause
 moved goes in the body under `## Amendment`, never the status value.
 
@@ -44,7 +44,7 @@ _STATUS = re.compile(
     r"\A(?:"
     r"Accepted"
     r"|Reversed"
-    r"|Deferred to Era 2"
+    r"|Deferred"
     r"|(?P<verb>Superseded|Amended) by (?P<refs>ADR-\d{4}(?:, ADR-\d{4})*)"
     r")\Z"
 )
@@ -55,7 +55,7 @@ _TITLE_PREFIX = re.compile(r"\AADR-\d{4}\s*[—:-]\s*")
 #: Shared with the test.
 NUMBERED_GLOB = "[0-9][0-9][0-9][0-9]-*.md"
 
-STATUS_VOCABULARY = ("Accepted", "Reversed", "Deferred to Era 2", "Superseded by", "Amended by")
+STATUS_VOCABULARY = ("Accepted", "Reversed", "Deferred", "Superseded by", "Amended by")
 
 
 class AdrFormatError(ValueError):
@@ -169,8 +169,8 @@ def render(adrs: list[Adr]) -> str:
         "| **Superseded** | Wholly replaced by a later record. Kept as history — "
         "do not build from it. |",
         "| **Reversed** | No longer in force, and no record replaced it. |",
-        "| **Deferred to Era 2** | Not reversed, but not live in Era 1 either. "
-        "The body's `## Amendment` says why. |",
+        "| **Deferred** | Not reversed, but not live in the current era. "
+        "The body's `## Amendment` says until when. |",
         "",
         "| # | Title | Status | Superseded / amended by |",
         "|---|---|---|---|",

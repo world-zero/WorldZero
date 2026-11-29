@@ -478,7 +478,8 @@ export default function UaEditPraxis({ state }: Props) {
                 >
                   {item.type === "image" ? (
                     <img
-                      src={src}
+                      src={item.display_path ? mediaUrl(item.display_path) : src}
+                      loading="lazy"
                       alt=""
                       style={{ width: 120, height: 120, objectFit: "cover" }}
                     />

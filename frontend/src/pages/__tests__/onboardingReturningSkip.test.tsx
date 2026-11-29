@@ -76,6 +76,19 @@ describe('Skip for a returning player', () => {
     expect(skip()).toBeNull()
   })
 
+  it('a returner who mounts mid-load (OAuth return) still gets Skip once the session lands', () => {
+    const ctx = (user: CurrentUser | null, loading: boolean) => (
+      <MemoryRouter>
+        <AuthContext.Provider value={{ user, loading, refetch: async () => {}, applyUser: () => {}, signOut: async () => {} }}>
+          <OnboardingFlow resumed={false} onAccepted={vi.fn()} />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(ctx(null, true))
+    rerender(ctx(returner(true), false))
+    expect(skip()).not.toBeNull()
+  })
+
   it('passes the contract at once after sign-in when the row is on file', async () => {
     const onAccepted = mount(returner(true), true)
     await waitFor(() => expect(onAccepted).toHaveBeenCalled())
