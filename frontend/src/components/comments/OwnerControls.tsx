@@ -28,6 +28,8 @@ export interface OwnerEdit {
   isOwner: boolean
   editing: boolean
   confirming: boolean
+  /** False on a removed comment: the server refuses the edit. */
+  canEdit: boolean
   draft: string
   setDraft: (value: string) => void
   saving: boolean
@@ -105,6 +107,7 @@ export function useOwnerEdit({
 
   return {
     isOwner,
+    canEdit: !comment.admin_note,
     editing: mode === 'editing',
     confirming: mode === 'confirm',
     draft,
@@ -262,17 +265,21 @@ export function OwnerControls({
     <span
       style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--space-sm)', ...gate }}
     >
-      <button
-        onClick={owner.startEdit}
-        aria-label={t('comments.edit')}
-        className="font-body label-caption hover:underline"
-        style={linkStyle}
-      >
-        {t('comments.edit')}
-      </button>
-      <span aria-hidden="true" style={{ color: 'var(--color-text-tertiary)' }}>
-        ·
-      </span>
+      {owner.canEdit && (
+        <>
+          <button
+            onClick={owner.startEdit}
+            aria-label={t('comments.edit')}
+            className="font-body label-caption hover:underline"
+            style={linkStyle}
+          >
+            {t('comments.edit')}
+          </button>
+          <span aria-hidden="true" style={{ color: 'var(--color-text-tertiary)' }}>
+            ·
+          </span>
+        </>
+      )}
       <button
         onClick={owner.startConfirm}
         aria-label={t('comments.delete')}
