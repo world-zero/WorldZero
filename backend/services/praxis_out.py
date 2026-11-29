@@ -49,6 +49,10 @@ from services.vote_tally import (
 )
 
 
+# Cards clamp the body to two lines; this is a generous cut of the raw markdown.
+CARD_EXCERPT_CHARS = 300
+
+
 def _build_member_out(
     member: PraxisMember,
     nudged_at: Optional[datetime] = None,
@@ -621,7 +625,7 @@ async def build_praxis_card_out(
         is_top_for_task=praxis.id in crowned_ids,
         applied_metatasks=praxis_metatasks,
         task_faction_slug=praxis.task.primary_faction_slug if praxis.task else None,
-        body_text=praxis.body_text,
+        body_text=praxis.body_text[:CARD_EXCERPT_CHARS],
         created_by_faction_slug=praxis.created_by.faction_slug if praxis.created_by else None,
         members=[_build_member_out(m) for m in praxis.members],
         media_items=[media_item_out(item) for item in praxis.media_items],

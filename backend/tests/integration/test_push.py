@@ -232,10 +232,10 @@ async def test_a_switched_off_row_queues_nothing(
 ):
     await _subscribe(db_session, account)
     await push.notify_level_up(db_session, character)
-    assert _queued(db_session) == []  # level_up defaults off
+    assert len(_queued(db_session)) == 1  # level_up defaults on for push
 
     account.notification_prefs = apply_update(
-        {}, {"level_up": {"on_updates": False, "by_email": False, "by_push": True}}
+        {}, {"level_up": {"on_updates": False, "by_email": False, "by_push": False}}
     )
     await push.notify_level_up(db_session, character)
     assert len(_queued(db_session)) == 1

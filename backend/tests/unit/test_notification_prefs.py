@@ -136,9 +136,17 @@ def test_apply_update_ignores_a_locked_rows_page_value():
     }
 
 
-def test_push_defaults_copy_the_email_defaults():
+def test_push_defaults_come_from_the_push_table_not_email():
+    fresh = resolve_prefs({})
     for event in NOTIFICATION_EVENTS:
-        assert resolve_prefs({})[event.key].by_push is event.email_default
+        assert fresh[event.key].by_push is event.push_default
+    vote = fresh[FEED_ITEM_TYPE_VOTE_ON_MINE]
+    assert vote.by_push is True and vote.by_email is False
+
+
+def test_an_explicit_push_value_beats_the_push_default():
+    stored = {FEED_ITEM_TYPE_VOTE_ON_MINE: {"by_push": False}}
+    assert resolve_prefs(stored)[FEED_ITEM_TYPE_VOTE_ON_MINE].by_push is False
 
 
 def test_a_save_without_by_push_keeps_the_stored_push_value():
