@@ -2,7 +2,7 @@
   "loginRequired": "Sign in to see that page.",
   "loginFailed": "That sign-in didn't go through. Pick a way in and try again.",
   "signup": {
-    "error": "Could not sign up — make sure you are signed in."
+    "error": "Could not sign up for this task."
   },
   "signedIn": {
     "continue": {

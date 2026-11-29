@@ -22,6 +22,7 @@ export default function MetataskRemoveConfirm({
 >) {
   const { t } = useTranslation("forms");
   if (!target) return null;
+  const applying = applyingMetatask === target.id;
 
   return (
     <ConfirmDialog
@@ -38,8 +39,10 @@ export default function MetataskRemoveConfirm({
       }}
       factionSlug={target.metatask_faction_slug}
       onConfirm={() => void confirmRemoveMetatask()}
-      onDismiss={cancelRemoveMetatask}
-      confirmDisabled={applyingMetatask === target.id}
+      onDismiss={() => {
+        if (!applying) cancelRemoveMetatask();
+      }}
+      confirmDisabled={applying}
     />
   );
 }

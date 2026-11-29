@@ -72,7 +72,7 @@ offsite_push() {
   for f in "$DB_FILE" "$MEDIA_FILE"; do
     echo "==> off-box -> $WZ_OFFSITE_BUCKET/$ENVIRONMENT/$day/$(basename "$f")" >&3
     docker run --rm -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION \
-      -v "$DEST:/data:ro" "$AWS_IMAGE" s3 cp --endpoint-url "$WZ_OFFSITE_ENDPOINT" \
+      -v "$DEST:/data:ro" "$AWS_IMAGE" s3 cp --only-show-errors --endpoint-url "$WZ_OFFSITE_ENDPOINT" \
       "/data/$(basename "$f")" "s3://$WZ_OFFSITE_BUCKET/$ENVIRONMENT/$day/$(basename "$f")" || return 1
   done
 }
