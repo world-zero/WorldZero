@@ -34,6 +34,7 @@ from schemas.google_photos import GooglePhotosIngestIn
 from schemas.params import Id, Page
 from schemas.praxis import (
     MediaItemOut,
+    MediaSensitiveIn,
     MediaUploadResultOut,
     PraxisCardOut,
     PraxisCreate,

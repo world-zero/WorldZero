@@ -138,7 +138,7 @@ export const aPraxis = (over: Partial<PraxisOut> = {}): PraxisOut => ({
       type: 'image',
       file_path: 'proof.png',
       display_path: null,
-      display_order: 0,
+      display_order: 0, sensitive: false,
       created_at: '2026-01-03T00:00:00Z',
     },
   ],
@@ -261,6 +261,7 @@ export const aCurrentUser = (over: Partial<CurrentUser> = {}): CurrentUser => ({
   level_jump_reach: 0,
   level_jump_available: false,
   task_browse_defaults_to_eligible: false,
+  show_sensitive_media: false,
   ...over,
 })
 

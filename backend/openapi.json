@@ -581,6 +581,11 @@
             },
             "title": "Files",
             "type": "array"
+          },
+          "sensitive": {
+            "default": false,
+            "title": "Sensitive",
+            "type": "boolean"
           }
         },
         "required": [
@@ -606,6 +611,11 @@
             "contentMediaType": "application/octet-stream",
             "title": "File",
             "type": "string"
+          },
+          "sensitive": {
+            "default": false,
+            "title": "Sensitive",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2391,6 +2401,11 @@
             "title": "Second Character Level Required",
             "type": "integer"
           },
+          "show_sensitive_media": {
+            "default": false,
+            "title": "Show Sensitive Media",
+            "type": "boolean"
+          },
           "task_browse_defaults_to_eligible": {
             "default": false,
             "title": "Task Browse Defaults To Eligible",
@@ -2426,6 +2441,7 @@
           "is_owner",
           "permissions",
           "has_accepted_terms",
+          "show_sensitive_media",
           "can_create_additional_character",
           "can_start_as_albescent",
           "character_creation_banned",
@@ -5221,6 +5237,11 @@
             "title": "Praxis Id",
             "type": "integer"
           },
+          "sensitive": {
+            "default": false,
+            "title": "Sensitive",
+            "type": "boolean"
+          },
           "type": {
             "$ref": "#/components/schemas/MediaType"
           }
@@ -5231,10 +5252,37 @@
           "type",
           "file_path",
           "display_order",
+          "sensitive",
           "created_at",
           "display_path"
         ],
         "title": "MediaItemOut",
+        "type": "object"
+      },
+      "MediaPrefsIn": {
+        "properties": {
+          "show_sensitive_media": {
+            "title": "Show Sensitive Media",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "show_sensitive_media"
+        ],
+        "title": "MediaPrefsIn",
+        "type": "object"
+      },
+      "MediaSensitiveIn": {
+        "properties": {
+          "sensitive": {
+            "title": "Sensitive",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sensitive"
+        ],
+        "title": "MediaSensitiveIn",
         "type": "object"
       },
       "MediaType": {
@@ -10287,6 +10335,81 @@
         ]
       }
     },
+    "/admin/media/{media_id}/sensitive": {
+      "patch": {
+        "operationId": "admin_set_media_sensitive_admin_media__media_id__sensitive_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Media Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "access_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaSensitiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Set Media Sensitive",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/messages": {
       "get": {
         "operationId": "admin_list_messages_admin_messages_get",
@@ -14377,6 +14500,70 @@
         ]
       }
     },
+    "/me/media-prefs": {
+      "put": {
+        "operationId": "save_my_media_prefs_me_media_prefs_put",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "access_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaPrefsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaPrefsIn"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save My Media Prefs",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/me/nearby-airports": {
       "get": {
         "description": "Airport codes near the carried character's: the Players \"Nearby\" filter.",
@@ -16090,6 +16277,90 @@
           }
         ],
         "summary": "Delete Media Route",
+        "tags": [
+          "praxes"
+        ]
+      },
+      "patch": {
+        "operationId": "set_media_sensitive_route_praxes__praxis_id__media__media_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "praxis_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Praxis Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Media Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "access_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaSensitiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Media Sensitive Route",
         "tags": [
           "praxes"
         ]

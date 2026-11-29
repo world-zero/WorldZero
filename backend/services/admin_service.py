@@ -34,7 +34,9 @@ from models.duel import Duel, DuelStatus
 from models.faction import Faction
 from models.flag import Flag
 from models.meta_task import PraxisMetaTask
-from models.praxis import ModerationStatus, Praxis, PraxisMember, PraxisStatus
+from models.praxis import MediaItem, ModerationStatus, Praxis, PraxisMember, PraxisStatus
+from schemas.praxis import MediaItemOut
+from services.media import media_item_out
 from models.task import Task, TaskStatus
 from models.vote import Vote
 from schemas.admin import (

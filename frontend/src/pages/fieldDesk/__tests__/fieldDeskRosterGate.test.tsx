@@ -95,6 +95,7 @@ function currentUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
     level_jump_reach: 0,
     level_jump_available: false,
     task_browse_defaults_to_eligible: false,
+    show_sensitive_media: false,
     ...overrides,
   }
 }

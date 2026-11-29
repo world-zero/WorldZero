@@ -15,7 +15,7 @@ function item(id: number, type: MediaItemOut['type'], file: string): MediaItemOu
     file_path: file,
     display_path: null,
     type,
-    display_order: id,
+    display_order: id, sensitive: false,
     created_at: '2026-01-01T00:00:00Z',
   }
 }

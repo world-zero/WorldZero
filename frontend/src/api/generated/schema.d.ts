@@ -428,6 +428,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/media/{media_id}/sensitive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin Set Media Sensitive */
+        patch: operations["admin_set_media_sensitive_admin_media__media_id__sensitive_patch"];
+        trace?: never;
+    };
     "/admin/messages": {
         parameters: {
             query?: never;
@@ -1584,6 +1601,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/media-prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save My Media Prefs */
+        put: operations["save_my_media_prefs_me_media_prefs_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/nearby-airports": {
         parameters: {
             query?: never;
@@ -1938,7 +1972,8 @@ export interface paths {
         delete: operations["delete_media_route_praxes__praxis_id__media__media_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Set Media Sensitive Route */
+        patch: operations["set_media_sensitive_route_praxes__praxis_id__media__media_id__patch"];
         trace?: never;
     };
     "/praxes/{praxis_id}/metatasks": {
@@ -2537,6 +2572,11 @@ export interface components {
         Body_upload_media_batch_route_praxes__praxis_id__media_batch_post: {
             /** Files */
             files: string[];
+            /**
+             * Sensitive
+             * @default false
+             */
+            sensitive: boolean;
         };
         /** Body_upload_media_route_praxes__praxis_id__media_post */
         Body_upload_media_route_praxes__praxis_id__media_post: {
@@ -2544,6 +2584,11 @@ export interface components {
             display_order?: number | null;
             /** File */
             file: string;
+            /**
+             * Sensitive
+             * @default false
+             */
+            sensitive: boolean;
         };
         /** CarriedBanClearedOut */
         CarriedBanClearedOut: {
@@ -3320,6 +3365,11 @@ export interface components {
              * @default 0
              */
             second_character_level_required: number;
+            /**
+             * Show Sensitive Media
+             * @default false
+             */
+            show_sensitive_media: boolean;
             /**
              * Task Browse Defaults To Eligible
              * @default false
@@ -4477,7 +4527,22 @@ export interface components {
             id: number;
             /** Praxis Id */
             praxis_id: number;
+            /**
+             * Sensitive
+             * @default false
+             */
+            sensitive: boolean;
             type: components["schemas"]["MediaType"];
+        };
+        /** MediaPrefsIn */
+        MediaPrefsIn: {
+            /** Show Sensitive Media */
+            show_sensitive_media: boolean;
+        };
+        /** MediaSensitiveIn */
+        MediaSensitiveIn: {
+            /** Sensitive */
+            sensitive: boolean;
         };
         /**
          * MediaType
@@ -6701,6 +6766,43 @@ export interface operations {
             };
         };
     };
+    admin_set_media_sensitive_admin_media__media_id__sensitive_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: number;
+            };
+            cookie?: {
+                access_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaSensitiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_list_messages_admin_messages_get: {
         parameters: {
             query?: {
@@ -8774,6 +8876,41 @@ export interface operations {
             };
         };
     };
+    save_my_media_prefs_me_media_prefs_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                access_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaPrefsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaPrefsIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_nearby_airports_me_nearby_airports_get: {
         parameters: {
             query?: never;
@@ -9532,6 +9669,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_media_sensitive_route_praxes__praxis_id__media__media_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praxis_id: number;
+                media_id: number;
+            };
+            cookie?: {
+                access_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaSensitiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaItemOut"];
+                };
             };
             /** @description Validation Error */
             422: {
