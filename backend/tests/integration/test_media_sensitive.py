@@ -77,7 +77,8 @@ async def test_poster_toggle_and_refusals(
 
 @pytest.mark.asyncio
 async def test_mod_sets_clears_and_audits(
-    client, db_session, account, account2, character, praxis_solo, auth_headers, auth_headers2
+    client, db_session, account, account2, character, praxis_solo,
+    auth_headers, auth_headers2,
 ):
     item = await _item(db_session, praxis_solo)
     url = f"/admin/media/{item.id}/sensitive"

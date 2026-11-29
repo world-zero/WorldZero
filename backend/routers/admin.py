@@ -66,7 +66,12 @@ from schemas.admin import (
 )
 from schemas.params import Id
 from schemas.task import TaskOut
-from schemas.praxis import MediaItemOut, MediaSensitiveIn, PraxisCardOut, PraxisOut
+from schemas.praxis import (
+    MediaItemOut,
+    MediaSensitiveIn,
+    PraxisCardOut,
+    PraxisOut,
+)
 from schemas.comment import CommentModerationIn, CommentOut
 from services.account_deletion import clear_carried_ban
 from services.mod_log import list_mod_actions, list_mod_actors
@@ -396,7 +401,9 @@ async def admin_set_media_sensitive(
     admin: Account = Depends(require_permission(Permission.handle_reports)),
     session: AsyncSession = Depends(get_db, scope="function"),
 ):
-    return await set_media_sensitive(media_id, data.sensitive, session, actor_id=admin.id)
+    return await set_media_sensitive(
+        media_id, data.sensitive, session, actor_id=admin.id
+    )
 
 
 @router.get("/comments/flagged", response_model=list[FlaggedCommentOut])
