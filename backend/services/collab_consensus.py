@@ -179,16 +179,33 @@ async def seal_to_live(
     """Seal a collab to Live and recalc members. Used by timeout and leave
     (``actor_id`` is the leaver; none for the clock).
 
-    No one completes these seals, so the daily cap neither gates nor charges them.
-    A collab with no proof or an over-cap draft stays unsealed (reads must not raise).
-    ``ponytail:`` timeout seals dodge the cap; charge the proposer if that is abused.
+    No one completes these seals, so the cooldown charges the proposer without
+    gating (a leave must not 429). A collab with no proof or an over-cap draft
+    stays unsealed (reads must not raise).
     """
     if not await _has_proof(praxis, actor_id, session):
         return
+    first_seal = praxis.submitted_at is None
     if not await _apply_seal(praxis, session, era, skip_over_cap=True):
         return
+    if first_seal and praxis.created_by_id is not None and not await _admin_among(
+        [praxis.created_by_id], session
+    ):
+        proposer = await _locked_account(praxis.created_by_id, session)
+        if proposer is not None:
+            proposer.last_praxis_posted_at = praxis.submitted_at
     await session.flush()
     await recalculate_members_stats(praxis, session, era)
+
+
+async def _locked_account(character_id: int, session: AsyncSession) -> Account | None:
+    return await session.scalar(
+        select(Account)
+        .join(Character, Character.account_id == Account.id)
+        .where(Character.id == character_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
 
 
 _PRAXIS_LOCK_NAMESPACE = 0x5A1B
@@ -341,8 +358,9 @@ async def on_submit(
     iff just sealed, so the caller settles duels and recalcs.
 
     Refuses without proof (#3473) and, for the call that completes a praxis's
-    first seal, inside the account's post cooldown (#3474); the cooldown is
-    charged to that account only. Resubmits (``submitted_at`` already set) are free.
+    first seal, inside the post cooldown (#3474) of the account that proposed
+    the praxis (``created_by_id``), who is also the one charged: joining a
+    collab never uses the joiner's post. Resubmits (``submitted_at`` set) are free.
     """
     if not await _has_proof(praxis, character_id, session):
         raise_coded(
@@ -356,15 +374,11 @@ async def on_submit(
     )
     first_seal = completes and praxis.submitted_at is None
     account: Account | None = None
-    if first_seal and not await _admin_among([character_id], session):
+    is_collab = praxis.type == PraxisType.collab
+    payer_id = praxis.created_by_id if is_collab else character_id
+    if first_seal and not await _admin_among([payer_id], session):
         # Row lock: two parallel submits must not both pass the cooldown.
-        account = await session.scalar(
-            select(Account)
-            .join(Character, Character.account_id == Account.id)
-            .where(Character.id == character_id)
-            .with_for_update()
-            .execution_options(populate_existing=True)
-        )
+        account = await _locked_account(payer_id, session)
         if account is not None:
             _check_post_cooldown(account, datetime.now(timezone.utc), era)
 
