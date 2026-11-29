@@ -12,9 +12,19 @@ from sqlalchemy.orm import selectinload
 from models.character import Character
 from models.era import Era
 from models.faction import Faction
-from models.praxis import PRAXIS_BODY_MAX, Praxis, PraxisMember, PraxisStatus, PraxisType
+from models.praxis import (
+    PRAXIS_BODY_MAX,
+    Praxis,
+    PraxisMember,
+    PraxisStatus,
+    PraxisType,
+)
 from models.task import Task, TaskStatus
-from services.praxis_out import CARD_EXCERPT_CHARS, build_praxis_card_out, build_praxis_out
+from services.praxis_out import (
+    CARD_EXCERPT_CHARS,
+    build_praxis_card_out,
+    build_praxis_out,
+)
 from tests.integration.factories import DEFAULT_FACTION_SLUG
 
 
