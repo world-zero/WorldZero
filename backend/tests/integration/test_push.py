@@ -8,8 +8,11 @@ import asyncio
 import base64
 import json
 import logging
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+import requests
 from cryptography.hazmat.primitives import serialization
 from httpx import AsyncClient
 from py_vapid import Vapid
@@ -282,11 +285,10 @@ async def test_a_gone_device_is_forgotten_and_a_failing_one_is_kept(
     assert (await db_session.scalars(select(PushSubscription))).all() == []
 
 
-def test_sender_refuses_redirects(monkeypatch):
+def test_sender_passes_the_timeout(monkeypatch):
     seen = {}
     monkeypatch.setattr(push, "webpush", lambda **kw: seen.update(kw))
     push._send_one(push.Target(1, "https://fcm.googleapis.com/x", "k", "a"), "{}")
-    assert seen["requests_session"].max_redirects == 0
     assert seen["timeout"] == push.PUSH_TIMEOUT_SECONDS
 
 
@@ -526,3 +528,30 @@ async def test_an_edit_pushes_only_the_mentions_it_adds(
         made.id, character2, f"hi again @{character.username}", db_session
     )
     assert len(_queued(db_session)) == before + 1
+
+
+def test_sender_refuses_a_real_302(monkeypatch):
+    hits = []
+
+    class Redirect(BaseHTTPRequestHandler):
+        def do_POST(self):
+            hits.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", "/elsewhere")
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Redirect)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/push"
+    monkeypatch.setattr(
+        push, "webpush", lambda **kw: kw["requests_session"].post(url, timeout=5)
+    )
+    try:
+        with pytest.raises(requests.TooManyRedirects):
+            push._send_one(push.Target(1, url, "k", "a"), "{}")
+    finally:
+        server.shutdown()
+    assert hits == ["/push"]
