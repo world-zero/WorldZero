@@ -25,6 +25,7 @@ async def log_mod_action(
     target_id: int,
     detail: Optional[str] = None,
 ) -> None:
+    action, target_type = ModActionKind(action), ModTargetType(target_type)
     session.add(
         ModAction(
             actor_account_id=actor_account_id,
@@ -42,18 +43,20 @@ async def log_mod_action(
 def _kind_filter(kind: str):
     if kind == "reports":
         return or_(
-            ModAction.target_type.in_(("praxis", "comment")),
+            ModAction.target_type.in_((ModTargetType.praxis, ModTargetType.comment)),
             ModAction.action == ModActionKind.remove_flagged,
         )
     if kind == "tasks":
-        return ModAction.target_type == "task"
+        return ModAction.target_type == ModTargetType.task
     if kind == "people":
         return and_(
-            ModAction.target_type.in_(("character", "account", "message")),
+            ModAction.target_type.in_(
+                (ModTargetType.character, ModTargetType.account, ModTargetType.message)
+            ),
             ModAction.action != ModActionKind.remove_flagged,
         )
     if kind == "rules":
-        return ModAction.target_type == "era"
+        return ModAction.target_type == ModTargetType.era
     raise ValueError(kind)
 
 
@@ -78,19 +81,22 @@ def _search_filter(q: str):
     return or_(
         ModAction.detail.ilike(like),
         _first_character_name(ModAction.actor_account_id).ilike(like),
-        and_(ModAction.target_type == "character", ModAction.target_id.in_(named)),
         and_(
-            ModAction.target_type == "account",
+            ModAction.target_type == ModTargetType.character,
+            ModAction.target_id.in_(named),
+        ),
+        and_(
+            ModAction.target_type == ModTargetType.account,
             ModAction.target_id.in_(
                 select(Character.account_id).where(Character.display_name.ilike(like))
             ),
         ),
         and_(
-            ModAction.target_type == "task",
+            ModAction.target_type == ModTargetType.task,
             ModAction.target_id.in_(select(Task.id).where(Task.title.ilike(like))),
         ),
         and_(
-            ModAction.target_type == "praxis",
+            ModAction.target_type == ModTargetType.praxis,
             ModAction.target_id.in_(
                 select(Praxis.id).where(
                     or_(Praxis.title.ilike(like), Praxis.created_by_id.in_(named))
@@ -98,13 +104,13 @@ def _search_filter(q: str):
             ),
         ),
         and_(
-            ModAction.target_type == "comment",
+            ModAction.target_type == ModTargetType.comment,
             ModAction.target_id.in_(
                 select(Comment.id).where(Comment.created_by_id.in_(named))
             ),
         ),
         and_(
-            ModAction.target_type == "era",
+            ModAction.target_type == ModTargetType.era,
             ModAction.target_id.in_(select(Era.id).where(Era.name.ilike(like))),
         ),
     )
@@ -121,37 +127,43 @@ async def _target_names(
         for row in await session.execute(stmt):
             out[(kind, row[0])] = (row[1], row[2] if len(row) > 2 else None)
 
-    if ids("character"):
+    if ids(ModTargetType.character):
         await fill(
-            "character",
+            ModTargetType.character,
             select(Character.id, Character.display_name).where(
-                Character.id.in_(ids("character"))
+                Character.id.in_(ids(ModTargetType.character))
             ),
         )
-    if ids("account"):
+    if ids(ModTargetType.account):
         await fill(
-            "account",
+            ModTargetType.account,
             select(Account.id, _first_character_name(Account.id)).where(
-                Account.id.in_(ids("account"))
+                Account.id.in_(ids(ModTargetType.account))
             ),
         )
-    if ids("task"):
-        await fill("task", select(Task.id, Task.title).where(Task.id.in_(ids("task"))))
-    if ids("era"):
-        await fill("era", select(Era.id, Era.name).where(Era.id.in_(ids("era"))))
-    if ids("praxis"):
+    if ids(ModTargetType.task):
         await fill(
-            "praxis",
+            ModTargetType.task,
+            select(Task.id, Task.title).where(Task.id.in_(ids(ModTargetType.task))),
+        )
+    if ids(ModTargetType.era):
+        await fill(
+            ModTargetType.era,
+            select(Era.id, Era.name).where(Era.id.in_(ids(ModTargetType.era))),
+        )
+    if ids(ModTargetType.praxis):
+        await fill(
+            ModTargetType.praxis,
             select(Praxis.id, Praxis.title, Character.display_name)
             .join(Character, Character.id == Praxis.created_by_id)
-            .where(Praxis.id.in_(ids("praxis"))),
+            .where(Praxis.id.in_(ids(ModTargetType.praxis))),
         )
-    if ids("comment"):
+    if ids(ModTargetType.comment):
         await fill(
-            "comment",
+            ModTargetType.comment,
             select(Comment.id, func.left(Comment.body_text, 60), Character.display_name)
             .join(Character, Character.id == Comment.created_by_id)
-            .where(Comment.id.in_(ids("comment"))),
+            .where(Comment.id.in_(ids(ModTargetType.comment))),
         )
     return out
 
