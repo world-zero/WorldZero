@@ -181,7 +181,7 @@ class Praxis(TimestampMixin, Base):
         "MediaItem",
         foreign_keys="MediaItem.praxis_id",
         back_populates="praxis",
-        order_by="MediaItem.display_order",
+        order_by="(MediaItem.display_order, MediaItem.id)",
         lazy="raise",
         cascade="all, delete-orphan",
         passive_deletes=True,
