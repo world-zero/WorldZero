@@ -1,7 +1,7 @@
 import { apiDelete, apiGet, apiPost, apiPut, apiPatch } from './client'
 import type { components, operations } from './generated/schema'
 import type { TaskOut } from './tasks'
-import type { PraxisCardOut, PraxisOut } from './praxis'
+import type { MediaItemOut, PraxisCardOut, PraxisOut } from './praxis'
 import type { CommentOut } from './comments'
 
 export type PendingTaskOut = components['schemas']['PendingTaskOut']
@@ -320,5 +320,13 @@ export async function getSmallWorld(): Promise<PopulationDialOut[]> {
 
 export async function setSmallWorld(sides: Record<string, DialSide>): Promise<PopulationDialOut[]> {
   const { data } = await apiPut('/admin/small-world', { body: sides })
+  return data
+}
+
+export async function setMediaSensitiveAsMod(mediaId: number, sensitive: boolean): Promise<MediaItemOut> {
+  const { data } = await apiPatch('/admin/media/{media_id}/sensitive', {
+    params: { path: { media_id: mediaId } },
+    body: { sensitive },
+  })
   return data
 }

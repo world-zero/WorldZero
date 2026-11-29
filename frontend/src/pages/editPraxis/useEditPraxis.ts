@@ -108,6 +108,9 @@ export function useEditPraxis(idParam: string | undefined): EditPraxisState {
     fileError,
     handleFileChange: handleFileChangeSide,
     removeMedia: removeMediaSide,
+    uploadSensitive,
+    setUploadSensitive,
+    setMediaSensitive: setMediaSensitiveSide,
     pickFromGooglePhotos: pickFromGooglePhotosSide,
     pendingImage,
     confirmImageEdit: confirmImageEditSide,
@@ -135,6 +138,13 @@ export function useEditPraxis(idParam: string | undefined): EditPraxisState {
       reportOutcome(await removeMediaSide(item));
     },
     [removeMediaSide, reportOutcome],
+  );
+
+  const setMediaSensitive = useCallback(
+    async (item: MediaItemOut, sensitive: boolean) => {
+      reportOutcome(await setMediaSensitiveSide(item, sensitive));
+    },
+    [setMediaSensitiveSide, reportOutcome],
   );
 
   const confirmImageEdit = useCallback(
@@ -728,6 +738,9 @@ export function useEditPraxis(idParam: string | undefined): EditPraxisState {
     handleFileChange,
     pickFromGooglePhotos,
     removeMedia,
+    uploadSensitive,
+    setUploadSensitive,
+    setMediaSensitive,
 
     pendingImage,
     confirmImageEdit,

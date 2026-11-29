@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { ParseKeys } from 'i18next'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,8 @@ import { mediaUrl } from '../../../utils/media'
 import DeleteAccountCard from '../DeleteAccountCard'
 import SettingsCard from '../SettingsCard'
 import SettingsRow from '../SettingsRow'
+import SettingsSwitch from '../SettingsSwitch'
+import { saveMediaPrefs } from '../../../api/auth'
 
 /**
  * Account (#2155): the per-account facts, the carried life, and sign-out. This
@@ -55,11 +57,25 @@ const AVATAR: CSSProperties = {
 
 export default function AccountSection({ sectionId }: { readonly sectionId: string }) {
   const { t } = useTranslation('common')
-  const { user, signOut } = useAuth()
+  const { user, signOut, applyUser } = useAuth()
 
   const character = user?.character ?? null
   const charactersHref = character ? `/characters/${character.id}/edit` : '/characters/create'
   const providerKey = PROVIDER_LABEL_KEY[user?.provider ?? '']
+
+  const showSensitive = user?.show_sensitive_media ?? false
+  const [sensitiveFailed, setSensitiveFailed] = useState(false)
+  const toggleSensitive = async () => {
+    if (!user) return
+    setSensitiveFailed(false)
+    applyUser({ ...user, show_sensitive_media: !showSensitive })
+    try {
+      await saveMediaPrefs(!showSensitive)
+    } catch {
+      applyUser(user)
+      setSensitiveFailed(true)
+    }
+  }
 
   // Renders even without a `user`: a `null` section leaves a rail item dangling.
   return (
@@ -163,6 +179,21 @@ export default function AccountSection({ sectionId }: { readonly sectionId: stri
           {character ? t('settings.characters.manage') : t('settings.characters.create')}
         </Link>
       </SettingsRow>
+
+      {user && (
+        <SettingsRow
+          title={t('settings.sensitiveMedia.label')}
+          help={t('settings.sensitiveMedia.help')}
+          note={sensitiveFailed ? t('settings.sensitiveMedia.saveFailed') : undefined}
+        >
+          <SettingsSwitch
+            checked={showSensitive}
+            label={t('settings.sensitiveMedia.label')}
+            onToggle={() => void toggleSensitive()}
+            testId="settings-sensitive-media"
+          />
+        </SettingsRow>
+      )}
 
       <SettingsRow last title={t('settings.signOut')} help={t('settings.signOutHelp')}>
         <button

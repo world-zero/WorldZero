@@ -96,7 +96,7 @@ describe("useComposerMedia, without the assembler", () => {
 
     const outcome = await tray("3").handleFileChange([aPick()]);
 
-    expect(uploadMock).toHaveBeenCalledWith(3, [expect.objectContaining({ name: "clip.mp4" })]);
+    expect(uploadMock).toHaveBeenCalledWith(3, [expect.objectContaining({ name: "clip.mp4" })], false);
     expect(outcome).toEqual({ kind: "unchanged" });
   });
 });

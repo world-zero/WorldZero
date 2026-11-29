@@ -72,6 +72,7 @@ describe("the failure lands on a line the player can see", () => {
       <FilePicker
         fileError={line}
         handleFileChange={() => {}}
+        sensitive={{ media: [], uploadSensitive: false, setUploadSensitive: () => {}, setMediaSensitive: async () => {} }}
         skin={{ buttonStyle: {}, buttonLabel: "Add proof" }}
       />,
     );

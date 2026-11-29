@@ -648,14 +648,59 @@ export function GooglePhotosButton({
   );
 }
 
+const TOGGLE_ROW: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "var(--space-sm)",
+  minHeight: 44,
+  fontSize: "var(--text-md)",
+  cursor: "pointer",
+};
+
+/** Poster's blur flag: one switch for new uploads, one per file already up. */
+function SensitiveToggles({
+  media,
+  uploadSensitive,
+  setUploadSensitive,
+  setMediaSensitive,
+}: Pick<EditPraxisState, "media" | "uploadSensitive" | "setUploadSensitive" | "setMediaSensitive">) {
+  const { t } = useTranslation("forms");
+  return (
+    <div>
+      <label style={TOGGLE_ROW}>
+        <input
+          type="checkbox"
+          checked={uploadSensitive}
+          onChange={(event) => setUploadSensitive(event.target.checked)}
+        />
+        {t("editPraxis.composer.sensitiveNext")}
+      </label>
+      {media.map((item) => (
+        <label key={item.id} style={TOGGLE_ROW}>
+          <input
+            type="checkbox"
+            checked={item.sensitive}
+            onChange={(event) => void setMediaSensitive(item, event.target.checked)}
+          />
+          {t("editPraxis.composer.sensitiveItem", {
+            name: item.file_path.split("/").pop() ?? item.file_path,
+          })}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 export function FilePicker({
   fileError,
   handleFileChange,
   pickFromGooglePhotos,
+  sensitive,
   skin,
 }: Pick<EditPraxisState, "fileError" | "handleFileChange"> &
   Partial<Pick<EditPraxisState, "pickFromGooglePhotos">> & {
     skin: FilePickerSkin;
+    sensitive: Pick<EditPraxisState, "media" | "uploadSensitive" | "setUploadSensitive" | "setMediaSensitive">;
   }) {
   const { user } = useAuth();
   const { t } = useTranslation("forms");
@@ -691,6 +736,7 @@ export function FilePicker({
       />
       <GooglePhotosButton provider={user?.provider} pick={pickFromGooglePhotos} />
       {skin.helperText && <div style={skin.helperStyle}>{skin.helperText}</div>}
+      <SensitiveToggles {...sensitive} />
       {fileError && (
         <p
           style={{

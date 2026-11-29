@@ -562,6 +562,7 @@ export default function EverymenEditPraxis({ state }: Props) {
               <FilePicker
                 fileError={state.fileError}
                 handleFileChange={state.handleFileChange}
+                sensitive={state}
                 pickFromGooglePhotos={state.pickFromGooglePhotos}
                 skin={{
                   buttonStyle: stencil({

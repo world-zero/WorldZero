@@ -9,6 +9,7 @@
 import { useCallback, useState } from "react";
 import {
   deletePraxisMedia,
+  setPraxisMediaSensitive,
   uploadPraxisMedia,
   type MediaItemOut,
 } from "../../api/praxis";
@@ -89,6 +90,10 @@ interface ComposerMedia {
   /** Validate and upload browsed or dropped files (#3077). */
   handleFileChange: (incoming: File[]) => Promise<MediaOutcome>;
   removeMedia: (item: MediaItemOut) => Promise<MediaOutcome>;
+  /** New uploads carry the sensitive flag while on. */
+  uploadSensitive: boolean;
+  setUploadSensitive: (value: boolean) => void;
+  setMediaSensitive: (item: MediaItemOut, sensitive: boolean) => Promise<MediaOutcome>;
   /** Google Photos (#559). Call straight from the click: the popup opens before any await. */
   pickFromGooglePhotos: (signal: AbortSignal) => Promise<MediaOutcome>;
   pendingImage: File | null;
@@ -101,6 +106,7 @@ interface ComposerMedia {
 export function useComposerMedia(idParam: string | undefined): ComposerMedia {
   const [media, setMedia] = useState<MediaItemOut[]>([]);
   const [fileError, setFileError] = useState("");
+  const [uploadSensitive, setUploadSensitive] = useState(false);
   // Picked images awaiting the edit modal, oldest first (#514).
   const [imageEditQueue, setImageEditQueue] = useState<File[]>([]);
 
@@ -134,6 +140,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         const { uploaded, errors } = await uploadMediaInChunks(
           praxisId,
           toUploadDirect,
+          uploadSensitive,
         );
         if (uploaded.length > 0) {
           setMedia((previous) => [...previous, ...uploaded]);
@@ -148,7 +155,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
       }
       return outcome;
     },
-    [idParam],
+    [idParam, uploadSensitive],
   );
 
   const pendingImage = imageEditQueue[0] ?? null;
@@ -160,7 +167,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
       const praxisId = parseInt(idParam, 10);
       const file = blobToFile(blob, current.name);
       try {
-        const uploaded = await uploadPraxisMedia(praxisId, file);
+        const uploaded = await uploadPraxisMedia(praxisId, file, uploadSensitive);
         setMedia((previous) => [...previous, uploaded]);
         return NOTHING_TO_REPORT;
       } catch (err) {
@@ -175,7 +182,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         setImageEditQueue((previous) => previous.slice(1));
       }
     },
-    [idParam, imageEditQueue],
+    [idParam, imageEditQueue, uploadSensitive],
   );
 
   const cancelImageEdit = useCallback(() => {
@@ -212,6 +219,20 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
     [idParam],
   );
 
+  const setMediaSensitive = useCallback(
+    async (item: MediaItemOut, sensitive: boolean): Promise<MediaOutcome> => {
+      if (!idParam) return NOTHING_TO_REPORT;
+      try {
+        const updated = await setPraxisMediaSensitive(parseInt(idParam, 10), item.id, sensitive);
+        setMedia((previous) => previous.map((m) => (m.id === item.id ? updated : m)));
+        return NOTHING_TO_REPORT;
+      } catch (err) {
+        return { kind: "failed", message: extractError(err, i18n.t("forms:editPraxis.errors.sensitiveMedia")) };
+      }
+    },
+    [idParam],
+  );
+
   const pickFromGooglePhotos = useCallback(
     async (signal: AbortSignal): Promise<MediaOutcome> => {
       if (!idParam) return NOTHING_TO_REPORT;
@@ -221,7 +242,21 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         if (picked.kind !== "ingested") {
           return { kind: "failed", message: pickRefusal(picked.kind) };
         }
-        const { uploaded, errors } = settleBatchResults(picked.results);
+        const settled = settleBatchResults(picked.results);
+        const { errors } = settled;
+        let uploaded = settled.uploaded;
+        if (uploadSensitive) {
+          // The import route takes no `sensitive`, so mark each item after it lands.
+          const praxisId = parseInt(idParam, 10);
+          uploaded = await Promise.all(
+            uploaded.map((m) =>
+              setPraxisMediaSensitive(praxisId, m.id, true).catch(() => {
+                errors.push(i18n.t("forms:editPraxis.errors.sensitiveMedia"));
+                return m;
+              }),
+            ),
+          );
+        }
         if (uploaded.length > 0) setMedia((previous) => [...previous, ...uploaded]);
         return errors.length > 0
           ? { kind: "failed", message: errors[errors.length - 1] }
@@ -230,7 +265,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         return { kind: "failed", message: extractError(err, i18n.t("praxis:googlePhotos.failed")) };
       }
     },
-    [idParam],
+    [idParam, uploadSensitive],
   );
 
   return {
@@ -239,6 +274,9 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
     fileError,
     handleFileChange,
     removeMedia,
+    uploadSensitive,
+    setUploadSensitive,
+    setMediaSensitive,
     pickFromGooglePhotos,
     pendingImage,
     confirmImageEdit,

@@ -334,6 +334,8 @@
       "flagCount_other": "{{count}} flags from {{people}}",
       "peopleOne": "1 person",
       "peopleMany": "{{count}} people",
+      "sensitiveOn": "Mark media sensitive",
+      "sensitiveOff": "Clear sensitive mark",
       "photoAlt": "The praxis photo, as players see it",
       "viewThread": "View thread →",
       "decision": {

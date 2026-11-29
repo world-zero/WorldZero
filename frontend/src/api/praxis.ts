@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost } from './client'
+import { apiDelete, apiGet, apiPatch, apiPost } from './client'
 import { castTallyClock, clearCastTallies } from '../utils/castTallies'
 import { notifyRequestsChanged } from '../utils/requestsBus'
 import type { components } from './generated/schema'
@@ -234,9 +234,10 @@ export async function leavePraxis(id: number): Promise<PraxisOut> {
  * ponytail: both casts disappear if the generator is ever configured to emit
  * `Blob` for `format: binary`; until then this is the documented upload idiom.
  */
-export async function uploadPraxisMedia(id: number, file: File): Promise<MediaItemOut> {
+export async function uploadPraxisMedia(id: number, file: File, sensitive = false): Promise<MediaItemOut> {
   const form = new FormData()
   form.append('file', file)
+  if (sensitive) form.append('sensitive', 'true')
   const { data } = await apiPost('/praxes/{praxis_id}/media', {
     params: { path: { praxis_id: id } },
     // `display_order` omitted: server appends after the praxis's highest order.
@@ -259,12 +260,27 @@ export type MediaUploadResultOut = components['schemas']['MediaUploadResultOut']
 export async function uploadPraxisMediaBatch(
   id: number,
   files: File[],
+  sensitive = false,
 ): Promise<MediaUploadResultOut[]> {
   const form = new FormData()
   for (const file of files) form.append('files', file)
+  if (sensitive) form.append('sensitive', 'true')
   const { data } = await apiPost('/praxes/{praxis_id}/media/batch', {
     params: { path: { praxis_id: id } },
     body: form as unknown as { files: string[]; sensitive: boolean },
+  })
+  return data
+}
+
+/** The poster's blur toggle; 409 UNDER_REVIEW while the praxis is in review. */
+export async function setPraxisMediaSensitive(
+  id: number,
+  mediaId: number,
+  sensitive: boolean,
+): Promise<MediaItemOut> {
+  const { data } = await apiPatch('/praxes/{praxis_id}/media/{media_id}', {
+    params: { path: { praxis_id: id, media_id: mediaId } },
+    body: { sensitive },
   })
   return data
 }

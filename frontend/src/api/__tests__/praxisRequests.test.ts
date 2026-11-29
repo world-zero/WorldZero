@@ -67,6 +67,14 @@ describe('multipart uploads', () => {
     expect((form.get('file') as File).name).toBe('proof.png')
   })
 
+  it('sends the sensitive flag once per batch, only when set', async () => {
+    wire.replyWith(201, '[]')
+    await uploadPraxisMediaBatch(7, [file('a.png')], true)
+    await uploadPraxisMediaBatch(7, [file('a.png')])
+    expect((await sent[0].formData()).get('sensitive')).toBe('true')
+    expect((await sent[1].formData()).get('sensitive')).toBeNull()
+  })
+
   it('sends every file of a batch under the repeated `files` key', async () => {
     wire.replyWith(201, '[]')
 
