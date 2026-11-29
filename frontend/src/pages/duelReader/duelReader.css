@@ -1,0 +1,8 @@
+/* ══ DUEL READER FRAME: phone vs desktop values (#3002) ══
+   Same query as above; the stacked-vs-two-up tree still branches through `useFormFactor()`. ══ */
+.duel-reader-frame { padding: var(--space-2xl); }
+.duel-reader-heading { font-size: var(--text-display); }
+@media (max-width: 767px) and (pointer: coarse) {
+  .duel-reader-frame { padding: var(--space-lg); }
+  .duel-reader-heading { font-size: var(--text-heading); }
+}

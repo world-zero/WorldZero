@@ -28,6 +28,11 @@ const praxisCss = readFileSync(
   'utf8',
 )
 
+const duelReaderCss = readFileSync(
+  new URL('../../pages/duelReader/duelReader.css', import.meta.url),
+  'utf8',
+)
+
 describe('phone breakpoint', () => {
   it.each(["--profile-pad", "--feed-archive-inset"])(
     'the block opening with %s uses MOBILE_QUERY verbatim',
@@ -44,6 +49,7 @@ describe('phone breakpoint', () => {
     expect(layoutCss).toContain(`@media ${MOBILE_QUERY} {\n  .wz-settings-title {`)
     expect(layoutCss).toContain('footer.site-footer {\n    padding-bottom: calc(var(--space-md) + var(--tab-bar-clearance)')
     expect(adminCss).toContain(`@media ${MOBILE_QUERY} {\n  .adm-levelup-frame {`)
+    expect(duelReaderCss).toContain(`@media ${MOBILE_QUERY} {\n  .duel-reader-frame {`)
   })
 })
 
