@@ -181,7 +181,7 @@ async def clear_carried_ban(
 async def carried_bans_until(
     account_ids: set[int], session: AsyncSession
 ) -> dict[int, datetime | None]:
-    """`carried_ban_until` for many accounts in one query."""
+    """When the ban a live tombstone carries runs out, per account, in one query."""
     rows = (
         await session.execute(
             select(
@@ -210,11 +210,6 @@ async def carried_bans_until(
         )
         for account_id in account_ids
     }
-
-
-async def carried_ban_until(account_id: int, session: AsyncSession) -> datetime | None:
-    """When the ban a live tombstone carries for this account runs out."""
-    return (await carried_bans_until({account_id}, session))[account_id]
 
 
 async def delete_account(

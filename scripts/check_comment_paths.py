@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST = Path(__file__).with_name("comment_paths_allowlist.txt")
-SCAN = ("backend/", "frontend/src/", "scripts/", "docs/")
+SCAN = ("backend/", "frontend/", "scripts/", "docs/", "deploy/")
 TOKEN = re.compile(
     r"(?<![\w/.:@-])(?:backend|frontend|scripts|docs|deploy|e2e)/[\w./@-]*\.[A-Za-z]\w*"
 )
@@ -66,10 +66,12 @@ def comment_lines(rel, text):
     return {}
 
 
-def exists(token, root):
-    return (root / token).exists() or (
-        token.startswith("e2e/") and (root / "frontend" / token).exists()
-    )
+def exists(token, root, rel=""):
+    # A token also resolves against the referring file's package root.
+    top = rel.split("/")[0]
+    pkg = {"backend": "backend", "frontend": "frontend", "deploy": "backend"}.get(top, "")  # deploy docs run in the backend container
+    bases = {"", pkg, "frontend" if token.startswith("e2e/") else ""}
+    return any((root / b / token).exists() for b in bases)
 
 
 def find(root):
@@ -88,7 +90,7 @@ def find(root):
                 tok = m.group()
                 if s[m.end():m.end() + 1] and s[m.end()] in "*<{":
                     continue
-                if not exists(tok, root):
+                if not exists(tok, root, rel):
                     yield rel, ln, tok
 
 
@@ -101,9 +103,12 @@ def main(root=ROOT, allowlist=ALLOWLIST, argv=()):
     new = [(f, ln, t) for f, ln, t in bad if f"{f}:{t}" not in allowed]
     for f, ln, t in new:
         print(f"{f}:{ln}: names {t}, which does not exist", file=sys.stderr)
-    if new:
+    stale = sorted(allowed - {f"{f}:{t}" for f, _, t in bad})
+    for entry in stale:
+        print(f"allowlist entry no longer needed: {entry}", file=sys.stderr)
+    if new or stale:
         print(
-            "check_comment_paths: fix the path, or add `file:path` to "
+            "check_comment_paths: fix the path, or add/remove `file:path` in "
             "scripts/comment_paths_allowlist.txt",
             file=sys.stderr,
         )

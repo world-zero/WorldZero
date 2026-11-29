@@ -102,7 +102,7 @@ def _signed_in_redirect(account_id: int) -> Response:
     return response
 
 
-#: Query param read by ``frontend/src/pages/Home.tsx``: ``required`` or an
+#: Query param read by ``frontend/src/components/LoginNotice.tsx``: ``required`` or an
 #: :class:`ErrorCode` (SCREAMING_SNAKE, so no collision).
 _LOGIN_PARAM = "login"
 

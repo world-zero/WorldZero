@@ -128,6 +128,34 @@ describe('CopyEditor, mounted', () => {
     await waitFor(() => expect(i18n.getResource('en', NS, KEY)).toBe('My Zero'))
     expect(vi.mocked(putCopyOverride).mock.calls[1][0]).toMatchObject({ base: 'Their Zero' })
   })
+
+  it('after a 409 and Cancel, reopening sends a base that matches the server', async () => {
+    const conflict = new ApiError(new Response(null, { status: 409 }), {
+      detail: { code: 'COPY_OVERRIDE_CHANGED', message: 'changed', params: { current: null } },
+    })
+    vi.mocked(putCopyOverride).mockRejectedValueOnce(conflict)
+    vi.mocked(putCopyOverride).mockResolvedValueOnce({ ns: NS, key: KEY, value: 'Again' })
+    render(
+      <>
+        <Page />
+        <CopyEditor />
+      </>,
+    )
+    fireEvent.click(screen.getByText('edit copy'))
+    await screen.findByText('stop editing copy')
+    fireEvent.click(screen.getByText('Overridden Zero'))
+    fireEvent.change(await screen.findByLabelText('Replacement wording'), { target: { value: 'My Zero' } })
+    fireEvent.click(screen.getByText('save'))
+    await screen.findByText(/Someone else changed this/)
+
+    fireEvent.click(screen.getByText('cancel'))
+    fireEvent.click(screen.getByText(shippedValue(NS, KEY)))
+    fireEvent.change(await screen.findByLabelText('Replacement wording'), { target: { value: 'Again' } })
+    fireEvent.click(screen.getByText('save'))
+    await waitFor(() => expect(vi.mocked(putCopyOverride).mock.calls).toHaveLength(2))
+    // The row is gone server-side, so the base is null, not the shipped text.
+    expect(vi.mocked(putCopyOverride).mock.calls[1][0]).toMatchObject({ base: null })
+  })
 })
 
 

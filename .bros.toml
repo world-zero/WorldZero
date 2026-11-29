@@ -53,7 +53,7 @@ run = "python3 scripts/onboarding_motion.py --check"
 
 [[check]]
 name = "comment-paths"
-paths = ["backend/*", "frontend/src/*", "scripts/*", "docs/*"]
+paths = ["backend/*", "frontend/*", "scripts/*", "docs/*", "deploy/*"]
 run = "python3 scripts/check_comment_paths.py"
 
 [[check]]
