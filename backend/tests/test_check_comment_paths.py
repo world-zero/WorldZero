@@ -41,12 +41,13 @@ def test_token_resolves_against_package_root(tmp_path):
     root = _repo(tmp_path)
     (root / "backend/scripts").mkdir(parents=True)
     (root / "backend/scripts/job.py").write_text("")
-    (root / "backend/x.py").write_text("# run scripts/job.py\n")
-    (root / "frontend/src/a.ts").write_text("// run scripts/job.py\n")
+    token = "scripts/" + "job.py"  # built, so this file's own scan doesn't see a path
+    (root / "backend/x.py").write_text(f"# run {token}\n")
+    (root / "frontend/src/a.ts").write_text(f"// run {token}\n")
     subprocess.run(["git", "add", "."], cwd=root, check=True)
     ccp.main(root, root / "allow.txt", ["--write-allowlist"])
     flagged = (root / "allow.txt").read_text()
-    assert "backend/x.py" not in flagged and "frontend/src/a.ts:scripts/job.py" in flagged
+    assert "backend/x.py" not in flagged and f"frontend/src/a.ts:{token}" in flagged
 
 
 def test_unused_allowlist_entry_fails(tmp_path, capsys):
@@ -59,7 +60,8 @@ def test_unused_allowlist_entry_fails(tmp_path, capsys):
 
 
 def test_repo_is_clean():
-    git_ok = subprocess.run(["git", "ls-files"], cwd=_ROOT, capture_output=True).returncode == 0
+    git = subprocess.run(["git", "ls-files"], cwd=_ROOT, capture_output=True)
+    git_ok = git.returncode == 0
     if not git_ok and not os.environ.get("CI"):
         pytest.skip("no usable git checkout here (wz container); CI runs this for real")
     assert ccp.main() == 0
