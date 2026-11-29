@@ -1,6 +1,6 @@
 # ADR-0034 — Community task promotion by vote (the level-5 unlock)
 
-**Status:** Deferred to Era 2
+**Status:** Deferred
 **Date:** 2026-07-14
 
 > **⚠ Status (2026-07-17 audit): NOT BUILT.** No backend implementation exists —

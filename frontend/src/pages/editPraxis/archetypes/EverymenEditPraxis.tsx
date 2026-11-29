@@ -539,7 +539,8 @@ export default function EverymenEditPraxis({ state }: Props) {
                 >
                   {item.type === "image" ? (
                     <img
-                      src={src}
+                      src={item.display_path ? mediaUrl(item.display_path) : src}
+                      loading="lazy"
                       alt=""
                       style={{ width: "100%", height: 104, objectFit: "cover" }}
                     />

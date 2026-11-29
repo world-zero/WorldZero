@@ -24,6 +24,7 @@ from models.account import (
 )
 from models.character import Character
 from models.comment import Comment
+from models.mod_action import ModActionKind, ModTargetType
 from models.praxis import MediaItem, Praxis
 from models.praxis_room import PraxisRoomUpdate
 from models.push_subscription import PushSubscription
@@ -174,7 +175,11 @@ async def clear_carried_ban(
     if tombstones:
         await session.flush()
         await log_mod_action(
-            session, actor_id, "clear_carried_ban", "account", account_id
+            session,
+            actor_id,
+            ModActionKind.clear_carried_ban,
+            ModTargetType.account,
+            account_id,
         )
 
 

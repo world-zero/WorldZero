@@ -150,3 +150,32 @@ describe('phone-sized vars', () => {
     expect(missing).toEqual([])
   })
 })
+
+// A bare `(max-width: 767px)` means "narrow window, any pointer" (a squeezed desktop
+// browser reflows too), unlike MOBILE_QUERY's "phone". A new one must be added here
+// on purpose, not restated from MOBILE_QUERY where it can drift.
+describe('every 767px media query', () => {
+  const BARE_NARROW_WINDOW: Record<string, number> = {
+    'components/ui/FilterBar/filterBar.css': 2,
+    'css/06-faction-chrome-2.css': 2,
+    'pages/admin/adminList.css': 2,
+    'pages/admin/adminReports.css': 1,
+    'pages/admin/adminSmallWorld.css': 1,
+  }
+
+  it('is MOBILE_QUERY verbatim or a pinned narrow-window query', () => {
+    const bare: Record<string, number> = {}
+    const drifted: string[] = []
+    for (const file of sourceFiles({ match: /\.css$/ })) {
+      for (const [, query] of readFileSync(file, 'utf8').matchAll(/@media\s+([^{]*767px[^{]*)\{/g)) {
+        const normal = query.replace(/\s+/g, '')
+        const phone = MOBILE_QUERY.replace(/\s+/g, '')
+        if (normal.includes(phone) || normal.includes(`not(${phone})`)) continue
+        if (normal === '(max-width:767px)') bare[toRelative(file)] = (bare[toRelative(file)] ?? 0) + 1
+        else drifted.push(`${toRelative(file)}: ${query.trim()}`)
+      }
+    }
+    expect(drifted).toEqual([])
+    expect(bare).toEqual(BARE_NARROW_WINDOW)
+  })
+})

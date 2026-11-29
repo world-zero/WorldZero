@@ -67,6 +67,7 @@ from services.character_stats import (
 from services.era_tasks import sync_era_tasks, tasks_to_reactivate
 from services.duel import forfeit_duels_collect
 from services.account_deletion import carried_bans_until
+from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 from services.praxis import cancel_pending_invites_for, moderate_praxis
 from services.praxis_room import close_character_sockets
@@ -380,7 +381,8 @@ async def remove_flagged_praxes_by_author(
             actor_id=actor_id, log=False,
         )
     await log_mod_action(
-        session, actor_id, "remove_flagged", "character", character_id,
+        session, actor_id, ModActionKind.remove_flagged, ModTargetType.character,
+        character_id,
         str(len(praxis_ids)),
     )
     return len(praxis_ids)
@@ -455,7 +457,10 @@ async def apply_ban(
 
     await session.flush()
     await log_mod_action(
-        session, actor_id, "ban" if banned else "unban", "character", character.id
+        session, actor_id,
+        ModActionKind.ban if banned else ModActionKind.unban,
+        ModTargetType.character,
+        character.id,
     )
     await recalculate_for_account_votes(
         character.account_id, session, era, rescore_ids
@@ -508,7 +513,8 @@ async def assign_or_revoke_role(
         await session.flush()
 
     await log_mod_action(
-        session, admin_account_id, f"role_{action}", "account", account_id, role_name
+        session, admin_account_id, ModActionKind(f"role_{action}"),
+        ModTargetType.account, account_id, role_name,
     )
 
 
@@ -597,8 +603,8 @@ async def set_permission(
     await log_mod_action(
         session,
         actor_id,
-        "permission_grant" if on else "permission_revoke",
-        "account",
+        ModActionKind.permission_grant if on else ModActionKind.permission_revoke,
+        ModTargetType.account,
         account_id,
         permission.value,
     )
@@ -673,8 +679,8 @@ async def suspend_account(
     await log_mod_action(
         session,
         actor_id,
-        "suspend" if suspended else "unsuspend",
-        "account",
+        ModActionKind.suspend if suspended else ModActionKind.unsuspend,
+        ModTargetType.account,
         account_id,
     )
     await recalculate_for_account_votes(account_id, session, era, rescore_ids)
@@ -695,8 +701,15 @@ async def archive_message(
     message.is_archived = not message.is_archived
     await session.flush()
     await log_mod_action(
-        session, actor_id, "message_archive" if message.is_archived else "message_unarchive",
-        "message", message_id,
+        session,
+        actor_id,
+        (
+            ModActionKind.message_archive
+            if message.is_archived
+            else ModActionKind.message_unarchive
+        ),
+        ModTargetType.message,
+        message_id,
     )
     await session.refresh(message)
     return message
@@ -780,7 +793,8 @@ async def update_task_status(
     task.set_status(new_status)
     await session.flush()
     await log_mod_action(
-        session, actor_id, "task_status", "task", task_id, new_status.value
+        session, actor_id, ModActionKind.task_status, ModTargetType.task, task_id,
+        new_status.value,
     )
     await session.refresh(task)
     return task
@@ -871,7 +885,9 @@ async def admin_edit_task(
                 character_id, session, era, emit_taunts=False
             )
         await session.flush()
-    await log_mod_action(session, actor_id, "task_edit", "task", task_id)
+    await log_mod_action(
+        session, actor_id, ModActionKind.task_edit, ModTargetType.task, task_id
+    )
     await session.refresh(task)
     return task
 
@@ -958,7 +974,13 @@ async def delete_unreferenced_task(
     await _refuse_if_undeletable(task, session)
     task.status = TaskStatus.deleted
     await session.flush()
-    await log_mod_action(session, admin_account_id, "task_delete", "task", task_id)
+    await log_mod_action(
+        session,
+        admin_account_id,
+        ModActionKind.task_delete,
+        ModTargetType.task,
+        task_id,
+    )
     logger.info(
         "Admin account %s soft-deleted task %s (%r).",
         admin_account_id,
@@ -1102,7 +1124,8 @@ async def roll_into_era(
 
     await apply_era_reset(characters, new_era_row, session, era=era_config)
     await log_mod_action(
-        session, operator.id, "era_roll", "era", new_era_row.id, era_config.name
+        session, operator.id, ModActionKind.era_roll, ModTargetType.era, new_era_row.id,
+        era_config.name,
     )
 
     for task in to_reactivate:
@@ -1134,8 +1157,8 @@ async def set_media_sensitive(
     await log_mod_action(
         session,
         actor_id,
-        "media_sensitive" if sensitive else "media_unsensitive",
-        "praxis",
+        ModActionKind.media_sensitive if sensitive else ModActionKind.media_unsensitive,
+        ModTargetType.praxis,
         item.praxis_id,
         f"media {item.id}",
     )

@@ -17,6 +17,7 @@ from faction_slugs import CROSS_FACTION_SLUG
 from models.account import Account
 from models.character import Character, CharacterStatus
 from models.faction import Faction
+from models.mod_action import ModActionKind, ModTargetType
 from models.task import Task, TaskStatus, TaskType
 from schemas.task import TaskCreate
 from services.faction_service import hidden_faction_slugs
@@ -293,7 +294,11 @@ async def import_tasks_from_csv(
     if created:
         # One row per import, aimed at its first task; the detail says how many.
         await log_mod_action(
-            session, admin.id, "task_import", "task", created[0].id,
+            session,
+            admin.id,
+            ModActionKind.task_import,
+            ModTargetType.task,
+            created[0].id,
             f"{len(created)} tasks",
         )
 

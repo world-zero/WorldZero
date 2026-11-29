@@ -21,6 +21,7 @@ from models.comment import (
     CommentMention,
 )
 from models.flag import Flag, FlagReason
+from models.mod_action import ModActionKind, ModTargetType
 from models.praxis import ModerationStatus, Praxis
 from models.task import TaskStatus
 from schemas.comment import CommentAuthor, CommentMentionOut, CommentOut
@@ -415,7 +416,12 @@ async def moderate_comment(
     comment.admin_note = note
     await session.flush()
     await log_mod_action(
-        session, actor_id, f"comment_{new_status}", "comment", comment_id, note
+        session,
+        actor_id,
+        ModActionKind(f"comment_{status.value}"),
+        ModTargetType.comment,
+        comment_id,
+        note,
     )
     return await get_comment(comment_id, session)
 

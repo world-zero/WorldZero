@@ -13,6 +13,7 @@ from game_config import CURRENT_ERA, EraConfig
 from models.account import Account
 from models.character import Character, NameState
 from models.character_stats import CharacterStats
+from models.mod_action import ModActionKind, ModTargetType
 from models.praxis import Praxis, PraxisMember, PraxisStatus
 from models.task import Task, TaskStatus, TaskType
 from schemas.task import ProposalOut, TaskCreate, TaskOut, TaskSignupOut
@@ -241,7 +242,11 @@ async def withdraw_proposal(
     task.status = TaskStatus.deleted
     await session.flush()
     await log_mod_action(
-        session, character.account_id, "task_withdraw", "task", task_id
+        session,
+        character.account_id,
+        ModActionKind.task_withdraw,
+        ModTargetType.task,
+        task_id,
     )
 
 
