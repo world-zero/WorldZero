@@ -125,3 +125,15 @@ async def test_nsfw_flag_does_not_blur(
     assert r.status_code in (200, 201), r.text
     await db_session.refresh(item)
     assert item.sensitive is False
+
+
+@pytest.mark.asyncio
+async def test_single_upload_display_order_out_of_range_is_422(
+    client, character, praxis_solo, auth_headers, media_root
+):
+    r = await client.post(
+        f"/praxes/{praxis_solo.id}/media",
+        files={"file": _file()}, data={"display_order": str(2**31)},
+        headers=auth_headers,
+    )
+    assert r.status_code == 422, r.text
