@@ -10,7 +10,11 @@ from errors import ErrorCode
 from models.account import Account, AccountTombstone, AuthProvider, OAuthProvider
 from models.character import CharacterStatus
 from models.roles import Permission
-from services.account_deletion import TOMBSTONE_RETENTION_DAYS, delete_account
+from services.account_deletion import (
+    TOMBSTONE_RETENTION_DAYS,
+    carried_bans_until,
+    delete_account,
+)
 from services.character import load_account_eligibility
 from tests.integration.factories import make_admin, make_character
 from tests.integration.query_capture import capture_selects
@@ -189,3 +193,37 @@ async def test_the_admin_roster_resolves_carried_bans_in_a_fixed_query_count(
 
     assert sum(r["carried_ban_until"] is not None for r in rows) == 7
     assert many == few
+
+
+@pytest.mark.asyncio
+async def test_carried_bans_until_takes_the_latest_live_ban_and_drops_expired(
+    db_session: AsyncSession,
+) -> None:
+    now = datetime.now(timezone.utc)
+    a, b, c, other = (Account(email=f"{n}@example.com") for n in "abco")
+    db_session.add_all([a, b, c, other])
+    await db_session.flush()
+    older, newer = now - timedelta(days=40), now - timedelta(days=10)
+    expired = now - timedelta(days=TOMBSTONE_RETENTION_DAYS + 1)
+    for i, (held_on, carried_from, created_at) in enumerate(
+        [(a.id, None, older), (other.id, a.id, newer), (b.id, None, expired)]
+    ):
+        db_session.add(
+            AccountTombstone(
+                account_id=held_on,
+                carried_from_account_id=carried_from,
+                provider=_GOOGLE,
+                provider_user_hash=f"multi{i}",
+                mod_banned=True,
+                created_at=created_at,
+            )
+        )
+    await db_session.flush()
+
+    got = await carried_bans_until({a.id, b.id, c.id}, db_session)
+
+    assert got == {
+        a.id: newer + timedelta(days=TOMBSTONE_RETENTION_DAYS),
+        b.id: None,
+        c.id: None,
+    }
