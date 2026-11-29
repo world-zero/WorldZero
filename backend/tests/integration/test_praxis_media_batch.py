@@ -394,3 +394,48 @@ async def test_deleting_media_with_unresolvable_path_is_a_noop_not_a_500(
         f"/praxes/{praxis_id}/media/{item['id']}", headers=auth_headers
     )
     assert deletion.status_code == 204, deletion.text
+
+
+@pytest.mark.asyncio
+async def test_single_then_batch_uploads_keep_upload_order(
+    client: AsyncClient,
+    character: Character,
+    active_task: Task,
+    auth_headers: dict,
+):
+    praxis_id = await _in_progress_solo(client, active_task, auth_headers)
+    for name in ("one.jpg", "two.jpg"):
+        response = await client.post(
+            f"/praxes/{praxis_id}/media",
+            files=[("file", (name, _jpeg_bytes(), "image/jpeg"))],
+            headers=auth_headers,
+        )
+        assert response.status_code == 201, response.text
+    await client.post(
+        f"/praxes/{praxis_id}/media/batch",
+        files=[_image_part("three.jpg")],
+        headers=auth_headers,
+    )
+
+    got = await client.get(f"/praxes/{praxis_id}", headers=auth_headers)
+    media = got.json()["media_items"]
+    assert [m["display_order"] for m in media] == [0, 1, 2]
+    assert [m["id"] for m in media] == sorted(m["id"] for m in media)
+
+
+@pytest.mark.asyncio
+async def test_single_upload_honours_explicit_display_order(
+    client: AsyncClient,
+    character: Character,
+    active_task: Task,
+    auth_headers: dict,
+):
+    praxis_id = await _in_progress_solo(client, active_task, auth_headers)
+    response = await client.post(
+        f"/praxes/{praxis_id}/media",
+        files=[("file", ("x.jpg", _jpeg_bytes(), "image/jpeg"))],
+        data={"display_order": "7"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["display_order"] == 7

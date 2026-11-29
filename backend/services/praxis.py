@@ -823,7 +823,7 @@ async def delete_praxis(
 # ---------------------------------------------------------------------------
 
 
-async def _next_media_display_order(praxis_id: int, session: AsyncSession) -> int:
+async def next_media_display_order(praxis_id: int, session: AsyncSession) -> int:
     """One past the highest ``display_order`` already on the praxis (0 if empty).
 
     So batches append; gaps are harmless.
@@ -864,7 +864,7 @@ async def add_media_batch(
     """
     refuse_if_under_review(praxis)
     refuse_live_collab_media(praxis)
-    display_order = await _next_media_display_order(praxis.id, session)
+    display_order = await next_media_display_order(praxis.id, session)
     results: List[MediaUploadResultOut] = []
     saved_count = 0
 

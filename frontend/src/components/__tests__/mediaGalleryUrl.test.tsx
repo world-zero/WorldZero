@@ -38,3 +38,13 @@ describe('MediaGallery — mediaUrl() passthrough and normalisation (#2893)', ()
     expect(html).not.toContain('/media//uploads/proof.jpg')
   })
 })
+
+describe('MediaGallery order', () => {
+  it('renders equal display_order in id order', () => {
+    const a = { ...item(5, 'image', 'e.jpg'), display_order: 0 }
+    const b = { ...item(3, 'image', 'c.jpg'), display_order: 0 }
+    const html = renderToStaticMarkup(<MediaGallery media={[a, b]} layout="column" />)
+    expect(html.indexOf('c.jpg')).toBeGreaterThan(-1)
+    expect(html.indexOf('c.jpg')).toBeLessThan(html.indexOf('e.jpg'))
+  })
+})

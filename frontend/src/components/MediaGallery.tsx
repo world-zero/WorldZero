@@ -14,7 +14,7 @@ export default function MediaGallery({ media, layout = 'column' }: Props) {
   const { t } = useTranslation('praxis')
   if (media.length === 0) return null
 
-  const sorted = [...media].sort((a, b) => a.display_order - b.display_order)
+  const sorted = [...media].sort((a, b) => a.display_order - b.display_order || a.id - b.id)
 
   return (
     // `.user-media` marks the PLAYER's region so a faction flourish (Albescent's wash) stops at it (#1646).

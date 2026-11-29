@@ -2540,11 +2540,8 @@ export interface components {
         };
         /** Body_upload_media_route_praxes__praxis_id__media_post */
         Body_upload_media_route_praxes__praxis_id__media_post: {
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number;
+            /** Display Order */
+            display_order?: number | null;
             /** File */
             file: string;
         };

@@ -592,9 +592,15 @@
       "Body_upload_media_route_praxes__praxis_id__media_post": {
         "properties": {
           "display_order": {
-            "default": 0,
-            "title": "Display Order",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Order"
           },
           "file": {
             "contentMediaType": "application/octet-stream",
