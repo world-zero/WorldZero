@@ -12,9 +12,19 @@ from sqlalchemy.orm import selectinload
 from models.character import Character
 from models.era import Era
 from models.faction import Faction
-from models.praxis import Praxis, PraxisMember, PraxisStatus, PraxisType
+from models.praxis import (
+    PRAXIS_BODY_MAX,
+    Praxis,
+    PraxisMember,
+    PraxisStatus,
+    PraxisType,
+)
 from models.task import Task, TaskStatus
-from services.praxis_out import build_praxis_card_out, build_praxis_out
+from services.praxis_out import (
+    CARD_EXCERPT_CHARS,
+    build_praxis_card_out,
+    build_praxis_out,
+)
 from tests.integration.factories import DEFAULT_FACTION_SLUG
 
 
@@ -94,3 +104,18 @@ async def test_byline_carries_the_authors_portrait_or_an_empty_string(
 
     assert out.created_by_avatar_url == portrait
     assert out.created_by_display_name == character.display_name
+
+
+@pytest.mark.asyncio
+async def test_card_body_is_an_excerpt_but_detail_keeps_the_full_body(
+    db_session: AsyncSession, era: Era, some_faction: Faction, character: Character
+):
+    praxis = await _make_solo_praxis(db_session, character)
+    praxis.body_text = "x" * PRAXIS_BODY_MAX
+    await db_session.flush()
+
+    card = await _load_card(db_session, praxis.id)
+    detail = await _load_detail(db_session, praxis.id)
+
+    assert len(card.body_text) == CARD_EXCERPT_CHARS < PRAXIS_BODY_MAX
+    assert len(detail.body_text) == PRAXIS_BODY_MAX

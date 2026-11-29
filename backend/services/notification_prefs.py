@@ -46,6 +46,8 @@ class NotificationEvent:
     feed_types: tuple[str, ...]
     #: On for person-directed events, off for ambient/high-frequency ones.
     email_default: bool
+    #: Never falls back to ``email_default``: push suits different events than mail.
+    push_default: bool
 
     @property
     def page_locked(self) -> bool:
@@ -66,53 +68,65 @@ NOTIFICATION_EVENTS: tuple[NotificationEvent, ...] = (
         key=FEED_ITEM_TYPE_DUEL_CHALLENGE,
         feed_types=(FEED_ITEM_TYPE_DUEL_CHALLENGE,),
         email_default=True,
+        push_default=True,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_COLLAB_INVITE,
         feed_types=(FEED_ITEM_TYPE_COLLAB_INVITE,),
         email_default=True,
+        push_default=True,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_INVITATION_LETTER,
         feed_types=(FEED_ITEM_TYPE_INVITATION_LETTER,),
         email_default=True,
+        push_default=True,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_COMMENT_ON_MINE,
         feed_types=(FEED_ITEM_TYPE_COMMENT_ON_MINE,),
         email_default=True,
+        push_default=True,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_COMMENT_MENTION,
         feed_types=(FEED_ITEM_TYPE_COMMENT_MENTION,),
         email_default=True,
+        push_default=True,
     ),
     # One row, two types: both read as "someone rated my praxis".
     NotificationEvent(
         key=FEED_ITEM_TYPE_VOTE_ON_MINE,
         feed_types=(FEED_ITEM_TYPE_VOTE_ON_MINE, FEED_ITEM_TYPE_VOTE_CHANGED_ON_MINE),
         email_default=False,
+        push_default=True,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_DUEL_LIVE,
         feed_types=(FEED_ITEM_TYPE_DUEL_LIVE,),
         email_default=False,
+        push_default=False,
     ),
-    NotificationEvent(key=LEVEL_UP, feed_types=(), email_default=False),
+    NotificationEvent(
+        key=LEVEL_UP, feed_types=(), email_default=False, push_default=True
+    ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_ERA_ANNOUNCEMENT,
         feed_types=(FEED_ITEM_TYPE_ERA_ANNOUNCEMENT,),
         email_default=False,
+        push_default=False,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_RULES_CHANGE,
         feed_types=(FEED_ITEM_TYPE_RULES_CHANGE,),
         email_default=False,
+        push_default=False,
     ),
     NotificationEvent(
         key=FEED_ITEM_TYPE_GLOBAL_TASK,
         feed_types=(FEED_ITEM_TYPE_GLOBAL_TASK,),
         email_default=False,
+        push_default=False,
     ),
 )
 
@@ -158,7 +172,7 @@ def resolve_prefs(raw: Any) -> dict[str, ResolvedPref]:
                 else _stored_bool(row, "on_updates", event.page_default)
             ),
             by_email=_stored_bool(row, "by_email", event.email_default),
-            by_push=_stored_bool(row, "by_push", event.email_default),
+            by_push=_stored_bool(row, "by_push", event.push_default),
             locked=event.page_locked,
         )
     return resolved
@@ -209,7 +223,7 @@ def apply_update(raw: Any, incoming: Mapping[str, Mapping[str, bool]]) -> dict:
             "by_push": _stored_bool(
                 values,
                 "by_push",
-                _stored_bool(current, "by_push", event.email_default),
+                _stored_bool(current, "by_push", event.push_default),
             ),
         }
     return stored
