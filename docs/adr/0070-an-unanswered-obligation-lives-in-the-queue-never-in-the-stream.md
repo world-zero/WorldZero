@@ -97,7 +97,8 @@ emptied.
 
 **Bad.** A player who collapses the queue has no other route to an outstanding
 invite in the live feed. Mitigated by the collapsed queue still showing its
-count, and by the bell badge and sidebar handle both surviving. If that proves
+count, and by the bell badge, the NavBar Updates badge and the phone's You badge
+surviving. If that proves
 insufficient the answer is to make the queue harder to lose, not to put the
 items back in the stream.
 
