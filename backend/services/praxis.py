@@ -794,7 +794,7 @@ async def delete_praxis(
     :func:`services.praxis_duel.discard_dissolved_duels_for_praxis`.
     """
     # Settles: status guard below.
-    praxis = await get_praxis_settling_consensus(praxis_id, session, era)
+    praxis = await get_praxis_settling_consensus(praxis_id, session, era, lock=True)
     if praxis.created_by_id != character_id:
         raise HTTPException(status_code=403, detail="Cannot delete another character's praxis.")
     if praxis.status == PraxisStatus.submitted:
@@ -1146,7 +1146,7 @@ async def invite_to_praxis(
     membership-creating path takes the signup lock to hold it.
     """
     # Settles: status guard below.
-    praxis = await get_praxis_settling_consensus(praxis_id, session, era)
+    praxis = await get_praxis_settling_consensus(praxis_id, session, era, lock=True)
 
     if praxis.type != PraxisType.collab:
         raise HTTPException(

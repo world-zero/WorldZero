@@ -60,30 +60,49 @@ async def _collab(client, task, creator_headers, member_headers, member_id) -> i
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("path", ["leave", "kick", "change-type", "submit"])
+@pytest.mark.parametrize(
+    "path", ["leave", "kick", "change-type", "submit", "delete", "invite"]
+)
 async def test_each_membership_path_holds_the_praxis_lock(
     path,
     client: AsyncClient,
+    db_session: AsyncSession,
     character: Character,
     character2: Character,
+    character3: Character,
     active_task: Task,
     auth_headers: dict,
     auth_headers2: dict,
     db_connection,
 ):
-    praxis_id = await _collab(
-        client, active_task, auth_headers2, auth_headers, character.id
+    # Seeded, not built through an accept: respond_to_invite takes the lock itself,
+    # which would hold it for every path below and hide a missing one.
+    praxis = await make_solo_praxis(
+        db_session,
+        active_task,
+        character2,
+        status=PraxisStatus.in_progress,
+        proof=False,
     )
+    praxis.type = PraxisType.collab
+    db_session.add(PraxisMember(praxis_id=praxis.id, character_id=character.id))
+    await db_session.flush()
+    praxis_id, member_id, invitee_id = praxis.id, character.id, character3.id
+    db_session.expire_all()
     url = f"/praxes/{praxis_id}"
     request = {
         "leave": lambda: client.post(f"{url}/leave", headers=auth_headers),
         "kick": lambda: client.post(
-            f"{url}/kick/{character.id}", headers=auth_headers2
+            f"{url}/kick/{member_id}", headers=auth_headers2
         ),
         "change-type": lambda: client.post(
             f"{url}/change-type", json={"type": "solo"}, headers=auth_headers2
         ),
         "submit": lambda: client.post(f"{url}/submit", headers=auth_headers2),
+        "delete": lambda: client.delete(url, headers=auth_headers2),
+        "invite": lambda: client.post(
+            f"{url}/invite", json={"invitee_id": invitee_id}, headers=auth_headers2
+        ),
     }[path]
     await request()  # submit refuses for want of proof; the lock comes first
 

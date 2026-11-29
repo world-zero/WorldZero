@@ -150,7 +150,14 @@ async def test_author_only_edit(
         json={"body_text": "hijack"},
         headers=auth_headers,
     )
-    assert resp.status_code == 403
+    # A stranger gets what a missing id gets (#4085).
+    missing = await client.patch(
+        "/comments/999999", json={"body_text": "hijack"}, headers=auth_headers
+    )
+    assert resp.status_code == missing.status_code == 404
+    assert resp.json() == missing.json()
+    withdraw = await client.delete(f"/comments/{comment_id}", headers=auth_headers)
+    assert withdraw.status_code == 404
 
 
 @pytest.mark.asyncio

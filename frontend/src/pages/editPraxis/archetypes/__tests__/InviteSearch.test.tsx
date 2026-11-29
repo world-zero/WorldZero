@@ -248,6 +248,23 @@ describe("InviteSearch — a staged player from a profile (#3772)", () => {
     fireEvent.click(screen.getByTestId("composer-invite-staged"));
     expect(sendInvite).toHaveBeenCalledWith(reza);
   });
+
+  it("sends a challenge, not an invite, in duel mode", () => {
+    const sendInvite = vi.fn();
+    const sendChallenge = vi.fn();
+    const state = { ...searchState([]), staged: reza, sendInvite, sendChallenge };
+    render(<InviteSearch {...state} praxis={state.praxis!} skin={SKIN} />);
+    fireEvent.click(screen.getByTestId("composer-invite-staged"));
+    expect(sendChallenge).toHaveBeenCalledWith(reza);
+    expect(sendInvite).not.toHaveBeenCalled();
+  });
+
+  it("hides the staged row once a duel is attached", () => {
+    const base = searchState([]);
+    const state = { ...base, staged: reza, praxis: { ...base.praxis!, duel_id: 9 } };
+    render(<InviteSearch {...state} praxis={state.praxis} skin={SKIN} />);
+    expect(screen.queryByTestId("composer-invite-staged")).toBeNull();
+  });
 });
 
 /** #1417: the `+ invite` chip. Static markup, so only the closed state. */
