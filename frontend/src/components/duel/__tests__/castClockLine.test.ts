@@ -43,16 +43,26 @@ describe("castClockLine", () => {
     );
   });
 
-  it('says "1 day" singular on the last day', () => {
+  it("rounds partial days down, so 4.5 days left reads 4 days", () => {
     const line = castClockLine(
-      duel(6.5, now),
+      duel(2.5, now),
       side("Ada", true),
       side("Rax", false),
       7,
       t,
       now,
     );
-    expect(line).toBe("Rax has 1 day to submit, or forfeits.");
+    expect(line).toBe("Rax has 4 days to submit, or forfeits.");
+  });
+
+  it("says less than a day on the last day, for both sides", () => {
+    const [ada, rax] = [side("Ada", true), side("Rax", false)];
+    expect(castClockLine(duel(6.5, now), ada, rax, 7, t, now)).toBe(
+      "Rax has less than a day to submit, or forfeits.",
+    );
+    expect(
+      castClockLine(duel(6.95, now), side("Ada", false), side("Rax", true), 7, t, now),
+    ).toBe("Rax has submitted. You have less than a day left, or you forfeit.");
   });
 
   it("is silent once the clock has run out, for both sides", () => {

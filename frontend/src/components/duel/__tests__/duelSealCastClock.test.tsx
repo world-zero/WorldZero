@@ -30,7 +30,7 @@ describe("active duel seal copy", () => {
       id: 5,
       status: "active",
       cast_clock_started_at: new Date(
-        Date.now() - 2 * 86_400_000,
+        Date.now() - 1.9 * 86_400_000,
       ).toISOString(),
       challenger: side(1, "Ada", false),
       opponent: side(2, "Rax", true),

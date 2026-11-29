@@ -240,7 +240,9 @@
     "theyHave_one": "{{name}} has {{count}} day to submit, or forfeits.",
     "theyHave_other": "{{name}} has {{count}} days to submit, or forfeits.",
     "youHave_one": "{{name}} has submitted. You have {{count}} day left, or you forfeit.",
-    "youHave_other": "{{name}} has submitted. You have {{count}} days left, or you forfeit."
+    "youHave_other": "{{name}} has submitted. You have {{count}} days left, or you forfeit.",
+    "theyHaveToday": "{{name}} has less than a day to submit, or forfeits.",
+    "youHaveToday": "{{name}} has submitted. You have less than a day left, or you forfeit."
   },
   "duelRoster": {
     "you": "You",

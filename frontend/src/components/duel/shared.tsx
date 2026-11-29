@@ -280,13 +280,14 @@ export function castClockLine(
   now: number = Date.now(),
 ): string | null {
   if (!duel.cast_clock_started_at || days == null) return null
-  const left = Math.ceil(
-    (Date.parse(duel.cast_clock_started_at) + days * 86_400_000 - now) / 86_400_000,
-  )
+  const remaining =
+    (Date.parse(duel.cast_clock_started_at) + days * 86_400_000 - now) / 86_400_000
   // Run out but not yet swept: say nothing rather than "0 days".
-  if (left < 1) return null
-  const key = me.is_submitted ? 'duelClock.theyHave' : 'duelClock.youHave'
-  return t(key, { name: sideName(foe), count: left })
+  if (remaining <= 0) return null
+  // Floor, not ceil: the backend forfeits at exactly start + window, so "1 day" must not cover 23 hours.
+  const left = Math.floor(remaining)
+  const prefix = me.is_submitted ? 'duelClock.theyHave' : 'duelClock.youHave'
+  return t(left < 1 ? `${prefix}Today` : prefix, { name: sideName(foe), count: left })
 }
 
 /** The mode branch, once for every skin; a hook because the cost needs stakes. */

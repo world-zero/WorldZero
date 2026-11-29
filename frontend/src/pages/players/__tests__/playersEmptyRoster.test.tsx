@@ -61,6 +61,7 @@ describe.each([
     expect(action()).toBeNull()
     fireEvent.change(searchBox(), { target: { value: 'zzzz' } })
     expect(document.querySelector('.filter-empty')).not.toBeNull()
+    expect(screen.getByText('0 players')).toBeTruthy()
     expect(action(), name).not.toBeNull()
     fireEvent.click(action()!)
     expect(searchBox().value).toBe('')
