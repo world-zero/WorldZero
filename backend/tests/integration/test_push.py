@@ -23,6 +23,7 @@ from models.character import Character, CharacterStatus
 from models.comment import Comment, CommentMention
 from models.praxis import ModerationStatus
 from models.push_subscription import PushSubscription
+from services import comment as comment_service
 from services import push
 from services.notification_prefs import apply_update
 from tests.integration.factories import make_character, make_solo_praxis, make_task
@@ -503,3 +504,25 @@ async def test_broadcast_goes_to_the_active_life_not_the_lower_id_banned_one(
     await db_session.flush()
     await push.notify_broadcast(db_session, kind="era_announcement", tag="t", url="/")
     assert _queued(db_session) == []
+
+
+@pytest.mark.asyncio
+async def test_an_edit_pushes_only_the_mentions_it_adds(
+    db_session, character, character2, comment_world
+):
+    _, praxis = comment_world
+    made = await comment_service.create_comment(
+        character2, praxis_id=praxis.id, body_text="hello", session=db_session
+    )
+    before = len(_queued(db_session))
+
+    await comment_service.edit_comment(
+        made.id, character2, f"hi @{character.username}", db_session
+    )
+    queued = [p for p, _ in _queued(db_session)][before:]
+    assert [p["tag"] for p in queued] == [f"comment_mention:praxis:{praxis.id}"]
+
+    await comment_service.edit_comment(
+        made.id, character2, f"hi again @{character.username}", db_session
+    )
+    assert len(_queued(db_session)) == before + 1

@@ -351,8 +351,10 @@ async def notify_comment(
     praxis_id: Optional[int],
     task_id: Optional[int],
     mentioned: list[Character],
+    notify_owners: bool = True,
 ) -> None:
-    """Mentions get the mention row; a praxis's own people get comment-on-mine, once."""
+    """Mentions get the mention row; a praxis's own people get comment-on-mine, once
+    (not on an edit, which only announces newly added mentions)."""
     praxis = await session.get(Praxis, praxis_id) if praxis_id else None
     title = await _task_title(session, praxis.task_id if praxis else task_id)
     page = f"/praxis/{praxis_id}" if praxis_id else f"/tasks/{task_id}"
@@ -369,7 +371,7 @@ async def notify_comment(
         Comment.moderation_status == ModerationStatus.visible,
     )
     recipients = {c.id: FEED_ITEM_TYPE_COMMENT_MENTION for c in mentioned}
-    if praxis is not None:
+    if praxis is not None and notify_owners:
         for owner_id in await _praxis_owner_ids(session, praxis) - {author.id}:
             recipients.setdefault(owner_id, FEED_ITEM_TYPE_COMMENT_ON_MINE)
     for recipient_id, kind in recipients.items():

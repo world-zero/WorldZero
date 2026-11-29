@@ -435,7 +435,7 @@ async def admin_moderate_comment(
     comment = await moderate_comment(
         comment_id, data.status, session, actor_id=admin.id, admin_note=data.admin_note
     )
-    return build_comment_out(comment)
+    return build_comment_out(comment, reveal_note=True)
 
 
 @router.patch("/tasks/{task_id}", response_model=TaskOut)
