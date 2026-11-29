@@ -419,7 +419,9 @@
           "role_grant": "granted a role to",
           "role_revoke": "revoked a role from",
           "permission_grant": "granted a permission to",
-          "permission_revoke": "revoked a permission from"
+          "permission_revoke": "revoked a permission from",
+          "media_sensitive": "blurred a photo on",
+          "media_unsensitive": "unblurred a photo on"
         }
       }
     },
@@ -647,6 +649,8 @@
         "task_import": "imported tasks",
         "message_archive": "archived a message",
         "message_unarchive": "restored a message",
+        "media_sensitive": "blurred a photo on",
+        "media_unsensitive": "unblurred a photo on",
         "small_world_on": "turned Small world on",
         "small_world_off": "turned Small world off"
       },
