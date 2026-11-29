@@ -1,6 +1,7 @@
 import { useState, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import './sensitiveMedia.css'
 import type { MediaItemOut } from '../api/praxis'
 import { useAuth } from '../auth/AuthContext'
 
@@ -28,17 +29,17 @@ export default function SensitiveMedia({
   return (
     <div
       data-testid="sensitive-media"
-      className="relative h-full min-h-24 overflow-hidden rounded-lg bg-[var(--color-bg-surface-alt)]"
+      className="sensitive-tile"
     >
       {item.type === 'image' && (
-        <div aria-hidden inert className="pointer-events-none h-full blur-xl">
+        <div aria-hidden inert className="sensitive-blur">
           {children}
         </div>
       )}
       <button
         type="button"
         onClick={reveal}
-        className="font-body absolute inset-0 flex min-h-11 w-full cursor-pointer items-center justify-center border-0 bg-[var(--color-surface-scrim)] p-1 text-center text-[var(--color-text-primary)]"
+        className="sensitive-reveal"
       >
         {t('sensitive.reveal')}
       </button>
