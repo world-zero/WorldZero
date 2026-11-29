@@ -71,14 +71,15 @@ async def _proposer(db_session, character):
 @pytest.mark.parametrize(
     "body",
     [
-        {"level_required": len(CURRENT_ERA.level_thresholds)},
-        {"level_required": 2**31},
-        {"point_value": 2**31},
+        ({"level_required": len(CURRENT_ERA.level_thresholds)}, "TASK_LEVEL_TOO_HIGH"),
+        ({"level_required": 2**31}, None),
+        ({"point_value": 2**31}, None),
     ],
 )
 async def test_proposal_numbers_out_of_range_are_422(
     client, db_session, character, auth_headers, body
 ):
+    body, code = body
     await _proposer(db_session, character)
 
     resp = await client.post(
@@ -88,6 +89,8 @@ async def test_proposal_numbers_out_of_range_are_422(
     )
 
     assert resp.status_code == 422
+    if code:
+        assert resp.json()["detail"]["code"] == code
 
 
 @pytest.mark.asyncio

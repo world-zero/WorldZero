@@ -39,11 +39,19 @@ async def _delete_then_sign_back_in(
     await delete_account(old.id, db_session, era)
     tombstone = (await db_session.execute(select(AccountTombstone))).scalar_one()
     assert tombstone.mod_banned is banned
+    tombstone.created_at = deleted_at = datetime.now(timezone.utc) - timedelta(days=30)
     await db_session.commit()
 
     _stub_google(monkeypatch)
     await client.get("/auth/google/callback")
     assert (await client.post("/auth/returning-player")).status_code == 200
+    if banned:
+        rewritten = (
+            await db_session.execute(
+                select(AccountTombstone).execution_options(populate_existing=True)
+            )
+        ).scalar_one()
+        assert rewritten.created_at == deleted_at
     return (
         await db_session.execute(
             select(Account).where(Account.email == _RETURNING_EMAIL)
