@@ -5,7 +5,7 @@
  * reaches it; must never import `@playwright/test`.
  */
 
-import { baselineKey, bucket, RENDERED_BASELINE, triageFindings } from './contrastBaseline';
+import { baselineKey, bucket, measureOverFill, RENDERED_BASELINE, triageFindings } from './contrastBaseline';
 import type { Finding } from './contrastScan';
 
 /**
@@ -158,7 +158,9 @@ export function pairingRows(
   attempt: number,
 ): PairingRow[] {
   const rows = new Map<string, PairingRow>();
-  for (const f of findings) {
+  for (const raw of findings) {
+    // Banded fills resolve the way triageFindings resolves them, so the row carries a ground.
+    const f = raw.background === null ? (measureOverFill(raw) ?? raw) : raw;
     const measured = f.background !== null;
     const key = JSON.stringify([f.text, f.background, f.required]);
     const row = rows.get(key);

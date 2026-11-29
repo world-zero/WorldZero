@@ -56,6 +56,18 @@ describe("runPick", () => {
     ]);
   });
 
+  it("closes the popup when the second start after consent rejects", async () => {
+    let n = 0;
+    const { deps, calls } = fakes({
+      start: async () => {
+        if (++n === 2) throw new Error("boom");
+        return NEEDS_AUTH;
+      },
+    });
+    await expect(runPick(deps, new AbortController().signal)).rejects.toThrow("boom");
+    expect(calls).toContain("close");
+  });
+
   it("a failed or closed authorization ends the pick without a session", async () => {
     const failed = fakes({ awaitAuthorization: async () => "failed" });
     failed.deps.start = async () => NEEDS_AUTH;

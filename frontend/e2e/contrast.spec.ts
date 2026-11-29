@@ -59,31 +59,57 @@ async function loginAs(page: Page, faction: SweepFaction): Promise<{ characterId
 }
 
 // Invert the page's custom properties to rgb, so rows name tokens, not just colours.
-async function readTokens(page: Page): Promise<TokenIndex> {
+// A token scoped under a surface selector is probed inside the first element that
+// selector matches; `unresolved` lists colour-looking tokens no probe could resolve.
+async function readTokens(page: Page): Promise<{ index: TokenIndex; unresolved: string[] }> {
   return page.evaluate(() => {
-    const names = new Set<string>()
+    const declared = new Map<string, { selectors: Set<string>; raw: string }>()
     const walk = (rules: CSSRuleList) => {
       for (const rule of Array.from(rules)) {
         if (rule instanceof CSSStyleRule) {
-          for (const prop of Array.from(rule.style)) if (prop.startsWith('--')) names.add(prop)
+          for (const prop of Array.from(rule.style)) {
+            if (!prop.startsWith('--')) continue
+            const entry = declared.get(prop) ?? { selectors: new Set<string>(), raw: '' }
+            entry.selectors.add(rule.selectorText)
+            entry.raw = rule.style.getPropertyValue(prop).trim()
+            declared.set(prop, entry)
+          }
         } else if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules)
       }
     }
     for (const sheet of Array.from(document.styleSheets)) {
       try { walk(sheet.cssRules) } catch { /* cross-origin sheet */ }
     }
-    const probe = document.createElement('span')
-    document.documentElement.appendChild(probe)
-    const index: Record<string, string[]> = {}
-    for (const name of names) {
+    const hosts = new Map<string, Element | null>()
+    const hostOf = (selector: string) => {
+      if (!hosts.has(selector)) {
+        try { hosts.set(selector, document.querySelector(selector)) } catch { hosts.set(selector, null) }
+      }
+      return hosts.get(selector) ?? null
+    }
+    const resolve = (host: Element, name: string): string | null => {
       // An invalid var() would compute to the inherited colour, so filter first.
-      if (!CSS.supports('color', getComputedStyle(document.documentElement).getPropertyValue(name).trim())) continue
+      if (!CSS.supports('color', getComputedStyle(host).getPropertyValue(name).trim())) return null
+      const probe = document.createElement('span')
+      host.appendChild(probe)
       probe.style.color = `var(${name})`
       const rgb = getComputedStyle(probe).color
-      ;(index[rgb] ??= []).push(name)
+      probe.remove()
+      return rgb
     }
-    probe.remove()
-    return index
+    const index: Record<string, string[]> = {}
+    const unresolved: string[] = []
+    for (const [name, { selectors, raw }] of declared) {
+      let rgb: string | null = resolve(document.documentElement, name)
+      for (const selector of selectors) {
+        if (rgb) break
+        const host = hostOf(selector)
+        if (host) rgb = resolve(host, name)
+      }
+      if (rgb) (index[rgb] ??= []).push(name)
+      else if (CSS.supports('color', raw) || raw.includes('var(')) unresolved.push(name)
+    }
+    return { index, unresolved }
   })
 }
 
@@ -108,6 +134,7 @@ for (const faction of SWEEP_FACTIONS) {
 
         const findings: Finding[] = []
         const tokens: TokenIndex = {}
+        const unresolved = new Set<string>()
         for (const route of routesFor(faction)) {
           await page.goto(route)
           // The skin waits on /auth/me.
@@ -116,9 +143,11 @@ for (const faction of SWEEP_FACTIONS) {
 
           findings.push(...((await page.evaluate(scanPageForContrast)) as Finding[]))
           // Per route: faction/eph vars can be scoped to a surface.
-          for (const [rgb, names] of Object.entries(await readTokens(page))) {
+          const read = await readTokens(page)
+          for (const [rgb, names] of Object.entries(read.index)) {
             tokens[rgb] = [...new Set([...(tokens[rgb] ?? []), ...names])]
           }
+          for (const name of read.unresolved) unresolved.add(name)
         }
 
         const verdict = assessSweep({ faction, theme, viewport }, findings)
@@ -129,6 +158,14 @@ for (const faction of SWEEP_FACTIONS) {
         appendFileSync(
           PAIRINGS_OUT,
           pairingRows({ faction, theme, viewport }, findings, tokens, testInfo.retry).map((row) => `${JSON.stringify(row)}\n`).join(''),
+        )
+
+        // One extra line per run: colour-looking custom properties no probe resolved (root, then the
+        // first element their selector matches). An empty token list on a row means "not found" by
+        // those probes, not "no token".
+        appendFileSync(
+          PAIRINGS_OUT,
+          `${JSON.stringify({ kind: 'unresolvedTokens', faction, theme, viewport, tokens: [...unresolved].sort() })}\n`,
         )
 
         // Always print what went unchecked, even when green (#1675).

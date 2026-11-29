@@ -110,3 +110,7 @@ mentioned_character_id)`.
 ## Amendment (2026-11-19, #3426)
 
 "The `CommentThread` container is neutral chrome, not a per-faction surface" no longer holds on the praxis read page. ADR-0061 (amending this clause) and ADR-0064 make the thread a layout region the page mounts and the archetype owns, not chrome the dispatcher appends.
+
+## Amendment (2026-11-29, #4151)
+
+"Tasks are commentable while **active**" no longer holds. Anyone who can see a task may comment on it, whether it is active, pending or retired. A backdoor task answers 403 (`task_not_open_for_comments`) even to a reader who can see it. A task withheld from the viewer answers 404, the same as an absent one.

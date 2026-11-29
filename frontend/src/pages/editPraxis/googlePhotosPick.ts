@@ -61,29 +61,26 @@ export async function runPick(
   if (!popup) return { kind: "popupBlocked" };
 
   let sessionId: string | null = null;
+  let ingested = false;
   try {
     let started = await deps.start();
     if (started.status === "authorization_needed") {
       popup.navigate(GOOGLE_PHOTOS_AUTHORIZE_URL);
       const auth = await deps.awaitAuthorization(popup, signal);
       if (auth === "closed" || signal.aborted) {
-        popup.close();
         return { kind: "abandoned" };
       }
       if (auth === "failed") {
-        popup.close();
         return { kind: "authFailed" };
       }
       // The callback page leaves its window open, so this one press can go on
       // to the picker; a second window.open would have no click left.
       started = popup.closed ? NEEDS_AUTH : await deps.start();
       if (started.status === "authorization_needed") {
-        popup.close();
         return { kind: "authorized" };
       }
     }
     if (started.status !== "ready" || !started.session_id || !started.picker_uri) {
-      popup.close();
       return { kind: "authFailed" };
     }
     sessionId = started.session_id;
@@ -98,12 +95,15 @@ export async function runPick(
       if (state === "picked") {
         const id = sessionId;
         sessionId = null; // ingest drops the session, success or not
-        return { kind: "ingested", results: await deps.ingest(id) };
+        const results = await deps.ingest(id);
+        ingested = true;
+        return { kind: "ingested", results };
       }
     }
-    popup.close();
     return { kind: "abandoned" };
   } finally {
+    // A throw anywhere, or any outcome but a pick, must not strand a blank popup.
+    if (!ingested) popup.close();
     // Anything still holding a session (abandon, or a throw) lets Google's go.
     if (sessionId) await deps.abandon(sessionId).catch(() => undefined);
   }

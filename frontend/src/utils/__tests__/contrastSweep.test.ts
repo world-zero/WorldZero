@@ -64,6 +64,21 @@ describe("pairingRows", () => {
     expect(rows[0]).toMatchObject({ ...run, ratio: 21, required: 4.5, pass: true, count: 2 });
     expect(rows[1]).toMatchObject({ ground: null, ratio: null, pass: null });
   });
+
+  it("gives a banded fill a ground and ratio, as triage resolves it", () => {
+    const banded = finding({
+      background: null,
+      ratio: 0,
+      unresolvedKind: "opaque-gradient",
+      backdropCss: "linear-gradient(180deg, rgb(253, 246, 234) 0%, rgb(236, 228, 210) 100%)",
+      backdropBase: "rgba(0, 0, 0, 0)",
+    });
+    const [row] = pairingRows(run, [banded], {}, 0);
+
+    expect(row.ground).not.toBeNull();
+    expect(row.ratio).toBeGreaterThan(1);
+    expect(row.pass).toBe(true);
+  });
 });
 
 describe("pairingRows tokens", () => {
