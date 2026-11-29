@@ -130,9 +130,9 @@ describe('Layout with the contract', () => {
     expect(screen.getByTestId('where').textContent).toBe('/start')
   })
 
-  it('an accepted character-less account still reaches /characters/create', () => {
+  it('an accepted character-less account on /characters/create is sent into the flow', async () => {
     render(<App user={{ ...noAcceptance, has_accepted_terms: true }} at="/characters/create" />)
 
-    expect(screen.getByTestId('where').textContent).toBe('/characters/create')
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/start'))
   })
 })
