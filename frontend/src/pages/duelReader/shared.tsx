@@ -452,6 +452,7 @@ export function DuelReaderFrame({ state, groundSlug, dress = {} }: DuelReaderFra
       <Breadcrumb current={t('duelCrossLink.label')} />
 
       <div
+        className="duel-reader-frame"
         style={{
           // Dynamic slug; the map answers for any slug (ADR-0089).
           ...factionRoleVars(groundSlug, 'duel-reader'),
@@ -462,7 +463,6 @@ export function DuelReaderFrame({ state, groundSlug, dress = {} }: DuelReaderFra
           color: INK,
           border: `1px solid ${LINE}`,
           borderRadius: RADIUS,
-          padding: mobile ? 'var(--space-lg)' : 'var(--space-2xl)',
           boxSizing: 'border-box',
           overflow: 'hidden',
           ...dress.frameStyle,
@@ -475,11 +475,10 @@ export function DuelReaderFrame({ state, groundSlug, dress = {} }: DuelReaderFra
         />
 
         <h1
-          className="font-display italic"
+          className="duel-reader-heading font-display italic"
           style={{
             margin: '0 0 var(--space-md)',
             fontWeight: 700,
-            fontSize: mobile ? 'var(--text-heading)' : 'var(--text-display)',
             lineHeight: 1.08,
             color: INK,
             ...dress.headingStyle,
