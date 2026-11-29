@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { ParseKeys } from 'i18next'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -64,13 +64,16 @@ export default function AccountSection({ sectionId }: { readonly sectionId: stri
   const providerKey = PROVIDER_LABEL_KEY[user?.provider ?? '']
 
   const showSensitive = user?.show_sensitive_media ?? false
+  const [sensitiveFailed, setSensitiveFailed] = useState(false)
   const toggleSensitive = async () => {
     if (!user) return
+    setSensitiveFailed(false)
     applyUser({ ...user, show_sensitive_media: !showSensitive })
     try {
       await saveMediaPrefs(!showSensitive)
     } catch {
       applyUser(user)
+      setSensitiveFailed(true)
     }
   }
 
@@ -178,7 +181,11 @@ export default function AccountSection({ sectionId }: { readonly sectionId: stri
       </SettingsRow>
 
       {user && (
-        <SettingsRow title={t('settings.sensitiveMedia.label')} help={t('settings.sensitiveMedia.help')}>
+        <SettingsRow
+          title={t('settings.sensitiveMedia.label')}
+          help={t('settings.sensitiveMedia.help')}
+          note={sensitiveFailed ? t('settings.sensitiveMedia.saveFailed') : undefined}
+        >
           <SettingsSwitch
             checked={showSensitive}
             label={t('settings.sensitiveMedia.label')}

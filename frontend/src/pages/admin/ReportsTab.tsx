@@ -73,16 +73,11 @@ function FlagFacts({ flags }: { flags: FlagOut[] }) {
   )
 }
 
-function ModSensitiveToggle({ item }: { item: MediaItemOut }) {
+function ModSensitiveToggle({ item, onToggle }: { item: MediaItemOut; onToggle: (item: MediaItemOut) => void }) {
   const { t } = useTranslation('admin')
-  const [on, setOn] = useState(item.sensitive)
   return (
-    <button
-      type="button"
-      className="rp-btn"
-      onClick={() => void setMediaSensitiveAsMod(item.id, !on).then((m) => setOn(m.sensitive)).catch(() => {})}
-    >
-      {t(on ? 'console.reports.sensitiveOff' : 'console.reports.sensitiveOn')}
+    <button type="button" className="rp-btn" onClick={() => onToggle(item)}>
+      {t(item.sensitive ? 'console.reports.sensitiveOff' : 'console.reports.sensitiveOn')}
     </button>
   )
 }
@@ -92,8 +87,10 @@ function PraxisReport({
   act,
   moderateAuthor,
   onViewAccount,
+  onToggleSensitive,
 }: {
   praxis: FlaggedPraxisOut
+  onToggleSensitive: (praxisId: number, item: MediaItemOut) => void
   act: (status: 'visible' | 'hidden' | 'failed', note?: string) => Promise<void>
   moderateAuthor: (praxis: FlaggedPraxisOut, kind: AuthorAction, on: boolean, note?: string) => Promise<void>
   onViewAccount: (search: string) => void
@@ -120,7 +117,7 @@ function PraxisReport({
       <div className="rp-body">
         {praxis.media_items.length > 0 && (
           <div className="rp-photo" role="group" aria-label={t('console.reports.photoAlt')}>
-            <MediaGallery media={praxis.media_items} actions={(item) => <ModSensitiveToggle item={item} />} />
+            <MediaGallery media={praxis.media_items} actions={(item) => <ModSensitiveToggle item={item} onToggle={(m) => onToggleSensitive(praxis.id, m)} />} />
           </div>
         )}
         <div className="rp-facts">
@@ -381,6 +378,22 @@ export default function ReportsTab({ onViewAccount }: { onViewAccount: (search: 
     }
   }
 
+  const toggleSensitive = async (praxisId: number, item: MediaItemOut) => {
+    setActionError(null)
+    try {
+      const updated = await setMediaSensitiveAsMod(item.id, !item.sensitive)
+      setPraxes((rows) =>
+        rows.map((row) =>
+          row.id === praxisId
+            ? { ...row, media_items: row.media_items.map((m) => (m.id === item.id ? updated : m)) }
+            : row,
+        ),
+      )
+    } catch (err) {
+      setActionError(extractError(err, t('console.reports.actionError')))
+    }
+  }
+
   const moderateAuthor = (praxis: FlaggedPraxisOut, kind: AuthorAction, on: boolean, note?: string) =>
     run(() => {
       if (kind === 'removeAll') return removeFlaggedPraxes(praxis.created_by_id, note)
@@ -418,6 +431,7 @@ export default function ReportsTab({ onViewAccount }: { onViewAccount: (search: 
           act={(status, note) => run(() => moderatePraxis(item.praxis.id, status, note))}
           moderateAuthor={moderateAuthor}
           onViewAccount={onViewAccount}
+          onToggleSensitive={toggleSensitive}
         />
       ) : (
         <CommentReport

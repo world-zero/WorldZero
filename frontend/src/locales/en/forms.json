@@ -81,6 +81,7 @@
       "upload": "Could not upload {{name}}.",
       "uploadNamed": "Could not upload {{name}} — {{reason}}",
       "removeMedia": "Could not remove media item.",
+      "sensitiveMedia": "Could not change the sensitive mark.",
       "invite": "Could not invite {{name}}.",
       "leave": "Could not leave the collab.",
       "rescindInvite": "Could not rescind the invite.",

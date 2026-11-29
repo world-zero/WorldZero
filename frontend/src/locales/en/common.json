@@ -554,7 +554,8 @@
     "signOut": "Sign out",
     "sensitiveMedia": {
       "label": "Always show sensitive media",
-      "help": "Media marked sensitive is blurred until you tap it. Turn this on to skip the blur."
+      "help": "Media marked sensitive is blurred until you tap it. Turn this on to skip the blur.",
+      "saveFailed": "Could not save that setting."
     },
     "signOutHelp": "End this session on this device.",
     "danger": {

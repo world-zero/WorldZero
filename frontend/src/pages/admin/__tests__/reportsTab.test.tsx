@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   banCharacter: vi.fn(),
   suspendAccount: vi.fn(),
   removeFlaggedPraxes: vi.fn(),
+  setMediaSensitiveAsMod: vi.fn(),
 }))
 vi.mock('../../../api/admin', () => api)
 
@@ -143,5 +144,17 @@ describe('Reports', () => {
     fireEvent.change(screen.getAllByLabelText('Reason the author sees').at(-1)!, { target: { value: ' Spam. ' } })
     fireEvent.click(go)
     await waitFor(() => expect(api.removeFlaggedPraxes).toHaveBeenCalledWith(3, 'Spam.'))
+  })
+
+  it('mod blur toggle: a failure shows the action error; a success flips the button', async () => {
+    const photo = { id: 21, type: 'image', file_path: 'a.jpg', display_order: 0, sensitive: false }
+    mount([{ ...flagged, media_items: [photo] }])
+    const card = await screen.findByRole('region', { name: 'Walked a new street' })
+    api.setMediaSensitiveAsMod.mockRejectedValueOnce(new Error('boom'))
+    fireEvent.click(within(card).getByRole('button', { name: 'Mark media sensitive' }))
+    expect((await screen.findByRole('alert')).textContent).toBeTruthy()
+    api.setMediaSensitiveAsMod.mockResolvedValueOnce({ ...photo, sensitive: true })
+    fireEvent.click(within(card).getByRole('button', { name: 'Mark media sensitive' }))
+    expect(await within(card).findByRole('button', { name: 'Clear sensitive mark' })).toBeTruthy()
   })
 })

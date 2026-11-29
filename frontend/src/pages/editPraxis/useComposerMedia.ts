@@ -227,7 +227,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         setMedia((previous) => previous.map((m) => (m.id === item.id ? updated : m)));
         return NOTHING_TO_REPORT;
       } catch (err) {
-        return { kind: "failed", message: extractError(err, i18n.t("forms:editPraxis.errors.removeMedia")) };
+        return { kind: "failed", message: extractError(err, i18n.t("forms:editPraxis.errors.sensitiveMedia")) };
       }
     },
     [idParam],
@@ -242,7 +242,21 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         if (picked.kind !== "ingested") {
           return { kind: "failed", message: pickRefusal(picked.kind) };
         }
-        const { uploaded, errors } = settleBatchResults(picked.results);
+        const settled = settleBatchResults(picked.results);
+        const { errors } = settled;
+        let uploaded = settled.uploaded;
+        if (uploadSensitive) {
+          // The import route takes no `sensitive`, so mark each item after it lands.
+          const praxisId = parseInt(idParam, 10);
+          uploaded = await Promise.all(
+            uploaded.map((m) =>
+              setPraxisMediaSensitive(praxisId, m.id, true).catch(() => {
+                errors.push(i18n.t("forms:editPraxis.errors.sensitiveMedia"));
+                return m;
+              }),
+            ),
+          );
+        }
         if (uploaded.length > 0) setMedia((previous) => [...previous, ...uploaded]);
         return errors.length > 0
           ? { kind: "failed", message: errors[errors.length - 1] }
@@ -251,7 +265,7 @@ export function useComposerMedia(idParam: string | undefined): ComposerMedia {
         return { kind: "failed", message: extractError(err, i18n.t("praxis:googlePhotos.failed")) };
       }
     },
-    [idParam],
+    [idParam, uploadSensitive],
   );
 
   return {
