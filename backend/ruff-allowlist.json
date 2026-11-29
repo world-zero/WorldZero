@@ -67,7 +67,7 @@
   "seed.py::I001": 1,
   "services/activity_feed.py::E501": 3,
   "services/activity_feed.py::I001": 1,
-  "services/admin_service.py::E501": 5,
+  "services/admin_service.py::E501": 4,
   "services/admin_service.py::I001": 1,
   "services/auth.py::E501": 5,
   "services/character.py::E501": 4,

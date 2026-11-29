@@ -703,7 +703,11 @@ async def archive_message(
     await log_mod_action(
         session,
         actor_id,
-        ModActionKind.message_archive if message.is_archived else ModActionKind.message_unarchive,
+        (
+            ModActionKind.message_archive
+            if message.is_archived
+            else ModActionKind.message_unarchive
+        ),
         ModTargetType.message,
         message_id,
     )
@@ -881,7 +885,9 @@ async def admin_edit_task(
                 character_id, session, era, emit_taunts=False
             )
         await session.flush()
-    await log_mod_action(session, actor_id, ModActionKind.task_edit, ModTargetType.task, task_id)
+    await log_mod_action(
+        session, actor_id, ModActionKind.task_edit, ModTargetType.task, task_id
+    )
     await session.refresh(task)
     return task
 
@@ -968,7 +974,13 @@ async def delete_unreferenced_task(
     await _refuse_if_undeletable(task, session)
     task.status = TaskStatus.deleted
     await session.flush()
-    await log_mod_action(session, admin_account_id, ModActionKind.task_delete, ModTargetType.task, task_id)
+    await log_mod_action(
+        session,
+        admin_account_id,
+        ModActionKind.task_delete,
+        ModTargetType.task,
+        task_id,
+    )
     logger.info(
         "Admin account %s soft-deleted task %s (%r).",
         admin_account_id,

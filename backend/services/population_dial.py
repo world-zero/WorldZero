@@ -15,10 +15,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from errors import ErrorCode, raise_coded
 from game_config import CURRENT_ERA, Dial, EraConfig
 from models.character import Character
+from models.mod_action import ModActionKind, ModTargetType
 from models.population_dial import PopulationDial
 from services.character_stats import deliver_invitations_to_all
 from services.era import apply_dial_sides, get_current_era_row
-from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 
 logger = logging.getLogger(__name__)
@@ -130,7 +130,11 @@ async def set_dials(
         await log_mod_action(
             session,
             admin_account_id,
-            ModActionKind.small_world_on if side == "small" else ModActionKind.small_world_off,
+            (
+                ModActionKind.small_world_on
+                if side == "small"
+                else ModActionKind.small_world_off
+            ),
             ModTargetType.era,
             era_row.id,
             key,

@@ -26,6 +26,7 @@ from models.account import Account
 from models.character import Character
 from models.character_stats import CharacterStats
 from models.flag import Flag, FlagReason
+from models.mod_action import ModActionKind, ModTargetType
 from models.praxis import (
     UNSCORED_MODERATION_STATUSES,
     MediaItem,
@@ -72,7 +73,6 @@ from services.media import (
     restore_media_to_mount,
     withdraw_media_from_mount,
 )
-from models.mod_action import ModActionKind, ModTargetType
 from services.mod_log import log_mod_action
 from services.praxis_duel import (
     discard_dissolved_duels_for_praxis,
@@ -1650,7 +1650,10 @@ async def moderate_praxis(
         await resolve_flags(session, Flag.praxis_id == praxis_id)
     if log:
         await log_mod_action(
-            session, actor_id, ModActionKind(f"praxis_{mod_enum.value}"), ModTargetType.praxis,
+            session,
+            actor_id,
+            ModActionKind(f"praxis_{mod_enum.value}"),
+            ModTargetType.praxis,
             praxis_id,
             admin_note if mod_enum == ModerationStatus.failed else None,
         )

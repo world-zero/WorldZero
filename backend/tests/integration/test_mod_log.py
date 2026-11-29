@@ -193,7 +193,8 @@ async def test_paging_splits_rows_and_total_counts_across_pages(
         )
 
     async def get(query):
-        return (await client.get(f"/admin/mod-log?{query}", headers=auth_headers)).json()
+        response = await client.get(f"/admin/mod-log?{query}", headers=auth_headers)
+        return response.json()
 
     first, second = await get("limit=2"), await get("limit=2&offset=2")
     assert [first["total"], second["total"]] == [3, 3]

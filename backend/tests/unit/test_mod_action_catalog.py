@@ -1,14 +1,11 @@
-"""Every ModActionKind / ModTargetType has the admin catalog wording the mod log renders."""
+"""Every ModActionKind / ModTargetType has the admin catalog wording it renders."""
 import json
 from pathlib import Path
 
 from models.mod_action import ModActionKind, ModTargetType
 
-ADMIN = json.loads(
-    (Path(__file__).resolve().parents[3] / "frontend/src/locales/en/admin.json").read_text(
-        encoding="utf-8"
-    )
-)["console"]["modlog"]
+ADMIN_JSON = Path(__file__).resolve().parents[3] / "frontend/src/locales/en/admin.json"
+ADMIN = json.loads(ADMIN_JSON.read_text(encoding="utf-8"))["console"]["modlog"]
 
 
 def test_every_action_has_a_did_key():
