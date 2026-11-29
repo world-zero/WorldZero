@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ApiError } from '../api/apiError'
+import { unsubscribePush } from '../utils/pushSubscribe'
 import { getMe, logout, type CurrentUser } from '../api/auth'
 import { dropAllCaches } from '../utils/cacheEpoch'
 import { extractErrorCode } from '../utils/errors'
@@ -137,7 +138,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false)
   }
 
-  const signOut = runSignOut(logout, () => {
+  const signOut = runSignOut(async () => {
+    await unsubscribePush()
+    await logout()
+  }, () => {
     adoptViewer(null)
     rememberSession(false)
     setLoading(false)
