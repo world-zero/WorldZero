@@ -315,7 +315,7 @@
   :root {
     --sticker-inset: -6px;
   }
-  @media (max-width: 767px) {
+  @media (max-width: 767px) and (pointer: coarse) {
     :root {
       --sticker-inset: 0px;
     }

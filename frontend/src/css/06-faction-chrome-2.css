@@ -1617,7 +1617,7 @@
   width: 196px;
   align-items: flex-end;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px) and (pointer: coarse) {
   .snide-hero-aside {
     width: 100%;
     align-items: center;

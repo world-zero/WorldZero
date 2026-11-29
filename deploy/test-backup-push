@@ -16,7 +16,10 @@ cat >"$tmp/bin/docker" <<'EOF'
 if [[ $1 == compose ]]; then echo bytes; exit 0; fi
 printf '%s\n' "$@" >>"$STUB/uploads"
 echo "AKEY=$AWS_ACCESS_KEY_ID" >>"$STUB/uploads"
-[[ -e "$STUB/upload-fail" ]] && { echo "stub: 403 Forbidden"; exit 1; }
+n=$(grep -c '^s3$' "$STUB/uploads")
+if [[ -e "$STUB/upload-fail" || ( -e "$STUB/fail-second" && $n == 2 ) ]]; then echo "stub: 403 Forbidden"; exit 1; fi
+# Real aws prints a progress line on success unless asked to show errors only.
+[[ " $* " == *" --only-show-errors "* ]] || echo "upload: /data/x to s3://stub"
 exit 0
 EOF
 chmod +x "$tmp/bin/docker"
@@ -50,6 +53,11 @@ check "upload fails: marker left for pull"  grep -q '403 Forbidden' "$tmp/dest/o
 check "upload fails: line 2 is the error"  test "$(sed -n 2p "$tmp/dest/offsite-failed.txt" | grep -c 403)" = 1
 check "upload fails: local dump is kept"    test -s "$tmp/dest/prod-db-$(date +%u).dump"
 rm "$tmp/upload-fail"
+touch "$tmp/fail-second"
+run
+check "2nd upload fails: exits non-zero"    test "$rc" != 0
+check "2nd upload fails: line 2 is the error" test "$(sed -n 2p "$tmp/dest/offsite-failed.txt")" = "stub: 403 Forbidden"
+rm "$tmp/fail-second"
 run
 check "recovers: marker cleared"            test ! -e "$tmp/dest/offsite-failed.txt"
 
