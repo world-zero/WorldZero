@@ -12,6 +12,7 @@ import type { MediaItemOut } from '../../api/praxis'
 import { aCurrentUser, aPraxisCard } from '../../test/fixtures'
 import MediaGallery from '../MediaGallery'
 import { PraxisMediaGallery } from '../praxisCard/shared'
+import MarkdownPreview, { mediaRef } from '../../pages/editPraxis/blocks/MarkdownPreview'
 
 afterEach(cleanup)
 
@@ -46,6 +47,9 @@ const SURFACES: Record<string, (media: MediaItemOut[]) => ReactElement> = {
   'praxis detail gallery': (media) => <MediaGallery media={media} />,
   'feed card tiles': (media) => (
     <PraxisMediaGallery praxis={aPraxisCard({ media_items: media })} accent="var(--color-accent)" />
+  ),
+  'inline in a write-up': (media) => (
+    <MarkdownPreview source={`Look:\n\n${media.map((m) => mediaRef(m.id)).join('\n\n')}`} media={media} />
   ),
 }
 

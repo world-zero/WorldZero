@@ -17,7 +17,8 @@ import { useAuth } from "../../../auth/AuthContext";
 import type { PraxisOut, PraxisType } from "../../../api/praxis";
 import type { DuelSideOut } from "../../../api/duel";
 import { sideName } from "../../../api/duel";
-import MarkdownPreview from "../blocks/MarkdownPreview";
+import MarkdownPreview, { mediaRef } from "../blocks/MarkdownPreview";
+import { mediaUrl } from "../../../utils/media";
 import { applyMarkdown, minimalReplacement } from "../blocks/markdownToolbar";
 import type { MarkdownCommand } from "../blocks/markdownToolbar";
 import { usePraxisRoom, ROOM_TITLE_KEY } from "../praxisRoom";
@@ -998,6 +999,8 @@ export function bodyContentAttributes(
   return attributes;
 }
 
+const PHOTO_GLYPH = "📷";
+
 // Toolbar buttons in render order. Glyphs go through `button.glyph` so they
 // don't trip i18next/no-literal-string. Seven, per the design (#1706);
 // `applyMarkdown` still implements the other four commands.
@@ -1044,6 +1047,7 @@ export function BodyTextarea({
   praxis,
   controlsLocked,
   setBody,
+  media = [],
   proposalConfirmArmed,
   confirmProposalEdit,
   skin,
@@ -1054,10 +1058,13 @@ export function BodyTextarea({
   | "setBody"
   | "proposalConfirmArmed"
   | "confirmProposalEdit"
-> & {
+> &
+  Partial<Pick<EditPraxisState, "media">> & {
   skin: BodyTextareaSkin;
 }) {
   const { t } = useTranslation("forms");
+  const [photoPickerOpen, setPhotoPickerOpen] = useState(false);
+  const photos = media.filter((item) => item.type === "image");
   const room = usePraxisRoom();
   const ytext = room?.body ?? null;
   const seeded = room?.seeded ?? false;
@@ -1196,6 +1203,25 @@ export function BodyTextarea({
     view.focus();
   };
 
+  // A tray photo, on its own line at the caret.
+  const insertPhoto = (id: number) => {
+    const view = viewRef.current;
+    setPhotoPickerOpen(false);
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    const doc = view.state.doc;
+    const before = from > 0 && doc.sliceString(from - 1, from) !== "\n" ? "\n\n" : "";
+    const after = to < doc.length && doc.sliceString(to, to + 1) !== "\n" ? "\n\n" : "";
+    const insert = `${before}${mediaRef(id)}${after}`;
+    view.dispatch({
+      changes: { from, to, insert },
+      selection: { anchor: from + insert.length },
+      // Required by the live-proposal filter (#1811).
+      userEvent: "input",
+    });
+    view.focus();
+  };
+
   const buttonStyle: CSSProperties = {
     minWidth: 26,
     padding: "var(--space-xs) var(--space-sm)",
@@ -1237,7 +1263,47 @@ export function BodyTextarea({
             {button.glyph}
           </button>
         ))}
+        {photos.length > 0 && (
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => setPhotoPickerOpen((open) => !open)}
+            aria-label={t("editPraxis.toolbar.photo")}
+            aria-expanded={photoPickerOpen}
+            style={buttonStyle}
+          >
+            {PHOTO_GLYPH}
+          </button>
+        )}
       </div>
+      )}
+      {photoPickerOpen && photos.length > 0 && !awaitingRoom && !controlsLocked && (
+        <div
+          role="group"
+          aria-label={t("editPraxis.toolbar.photoPicker")}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "var(--space-xs)",
+            marginBottom: "var(--space-sm)",
+          }}
+        >
+          {photos.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => insertPhoto(item.id)}
+              aria-label={t("editPraxis.toolbar.insertPhoto", { number: index + 1 })}
+              style={{ padding: 0, border: "1px solid var(--color-border)", borderRadius: 6, cursor: "pointer", background: "none" }}
+            >
+              <img
+                src={mediaUrl(item.display_path ?? item.file_path)}
+                alt=""
+                style={{ display: "block", width: 56, height: 56, objectFit: "cover", borderRadius: 5 }}
+              />
+            </button>
+          ))}
+        </div>
       )}
       {/* CodeMirror builds its DOM here on mount, so it is empty in SSR (#1742).
           Role class owns the size (§4a). */}
@@ -1350,8 +1416,10 @@ interface BodyPreviewSkin {
 
 export function BodyPreview({
   body,
+  media,
   skin,
-}: Pick<EditPraxisState, "body"> & {
+}: Pick<EditPraxisState, "body"> &
+  Partial<Pick<EditPraxisState, "media">> & {
   skin: BodyPreviewSkin;
 }) {
   if (!body.trim()) {
@@ -1369,6 +1437,7 @@ export function BodyPreview({
           Tailwind emits it despite this assembled string. */}
       <MarkdownPreview
         source={body}
+        media={media}
         className={`content-text ${skin.markdownClassName ?? "markdown-preview"}`}
         style={skin.markdownStyle}
       />

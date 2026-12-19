@@ -354,6 +354,7 @@ function Column({
       {praxis.body_text && (
         <MarkdownPreview
           source={praxis.body_text}
+          media={praxis.media_items}
           className="font-body markdown-preview content-text"
           style={{ lineHeight: 1.85, color: INK }}
         />

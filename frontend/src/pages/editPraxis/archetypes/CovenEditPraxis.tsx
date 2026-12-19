@@ -567,6 +567,7 @@ export default function CovenEditPraxis({ state }: Props) {
               praxis={praxis}
               controlsLocked={state.controlsLocked}
               setBody={state.setBody}
+              media={state.media}
               proposalConfirmArmed={state.proposalConfirmArmed}
               confirmProposalEdit={state.confirmProposalEdit}
               skin={{
@@ -589,6 +590,7 @@ export default function CovenEditPraxis({ state }: Props) {
           ) : (
             <BodyPreview
               body={state.body}
+              media={state.media}
               skin={{
                 wrapperStyle: { ...fieldBox, minHeight: 180 },
                 markdownStyle: {

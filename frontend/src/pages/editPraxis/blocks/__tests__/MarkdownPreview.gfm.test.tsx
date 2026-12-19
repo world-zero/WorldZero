@@ -1,7 +1,7 @@
 /** #513 — remark-gfm renders under SSR (react-markdown is synchronous). */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
-import MarkdownPreview from "../MarkdownPreview";
+import MarkdownPreview, { mediaRef } from "../MarkdownPreview";
 
 function html(source: string): string {
   return renderToStaticMarkup(<MarkdownPreview source={source} />);
@@ -31,5 +31,22 @@ describe("MarkdownPreview with remark-gfm", () => {
 
   it("returns nothing for an empty source", () => {
     expect(html("   ")).toBe("");
+  });
+
+  it("draws a tray photo where the body names it, outside any <p>", () => {
+    const media = [
+      { id: 7, praxis_id: 1, type: "image" as const, file_path: "a.png", display_path: null,
+        display_order: 0, sensitive: false, created_at: "2026-01-03T00:00:00Z" },
+    ];
+    const out = renderToStaticMarkup(
+      <MarkdownPreview source={`before\n\n${mediaRef(7)}\n\nafter ${mediaRef(99)}`} media={media} />,
+    );
+    expect(out).toContain('/media/a.png"');
+    expect(out).toContain('<p>before</p>\n<div class="user-media');
+    expect(out).toContain("<p>after </p>");
+  });
+
+  it("leaves an ordinary image alone", () => {
+    expect(html("![x](https://e.org/a.png)")).toContain('<img src="https://e.org/a.png" alt="x"/>');
   });
 });

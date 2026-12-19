@@ -516,6 +516,7 @@ export default function SnidePraxisDetail({ state }: { state: PraxisDetailState 
       >
         <MarkdownPreview
           source={praxis.body_text}
+          media={praxis.media_items}
           className="markdown-preview content-text"
           style={{ fontFamily: TYPE, lineHeight: 1.6, color: PLATE_TEXT }}
         />

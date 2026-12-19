@@ -443,6 +443,7 @@ export default function WowEditPraxis({ state }: Props) {
               praxis={praxis}
               controlsLocked={state.controlsLocked}
               setBody={state.setBody}
+              media={state.media}
               proposalConfirmArmed={state.proposalConfirmArmed}
               confirmProposalEdit={state.confirmProposalEdit}
               skin={{
@@ -466,6 +467,7 @@ export default function WowEditPraxis({ state }: Props) {
           ) : (
             <BodyPreview
               body={state.body}
+              media={state.media}
               skin={{
                 wrapperStyle: {
                   ...fieldBox,

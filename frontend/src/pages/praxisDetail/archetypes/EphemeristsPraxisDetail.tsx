@@ -543,6 +543,7 @@ export default function EphemeristsPraxisDetail({ state }: { state: PraxisDetail
         />
         <MarkdownPreview
           source={praxis.body_text}
+          media={praxis.media_items}
           className="markdown-preview content-text"
           style={{ fontFamily: READING, lineHeight: 1.85, color: INK }}
         />
