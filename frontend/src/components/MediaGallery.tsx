@@ -15,7 +15,6 @@ interface Props {
 
 /** Media gallery with rounded images and clean borders (Style Guide §12.5). */
 export default function MediaGallery({ media, layout = 'column', actions }: Props) {
-  const { t } = useTranslation('praxis')
   if (media.length === 0) return null
 
   const sorted = [...media].sort((a, b) => a.display_order - b.display_order || a.id - b.id)
@@ -32,14 +31,19 @@ export default function MediaGallery({ media, layout = 'column', actions }: Prop
     >
       {sorted.map((item) => (
         <div key={item.id}>
-          <SensitiveMedia item={item}>{renderItem(item)}</SensitiveMedia>
+          <SensitiveMedia item={item}>
+            <MediaItemView item={item} maxHeight={layout === 'grid' ? 140 : 384} />
+          </SensitiveMedia>
           {actions?.(item)}
         </div>
       ))}
     </div>
   )
+}
 
-  function renderItem(item: MediaItemOut) {
+/** One media item, ungated: wrap it in `SensitiveMedia`. Also drawn inline in a write-up (`media:<id>`). */
+export function MediaItemView({ item, maxHeight }: { item: MediaItemOut; maxHeight: number }) {
+  const { t } = useTranslation('praxis')
         const src = mediaUrl(item.file_path)
         if (item.type === 'image') {
           // #1896: link to the full file (the browser's viewer beats a lightbox). `alt` is
@@ -62,7 +66,7 @@ export default function MediaGallery({ media, layout = 'column', actions }: Prop
                   width: '100%',
                   borderRadius: 8,
                   objectFit: 'cover',
-                  maxHeight: layout === 'grid' ? 140 : 384,
+                  maxHeight,
                   border: '1px solid var(--color-border)',
                 }}
               />
@@ -92,5 +96,4 @@ export default function MediaGallery({ media, layout = 'column', actions }: Prop
           )
         }
         return null
-  }
 }

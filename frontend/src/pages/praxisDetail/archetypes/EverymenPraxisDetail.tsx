@@ -448,6 +448,7 @@ export default function EverymenPraxisDetail({
       {sectionHead(t("detail.sections.writeUp"))}
       <MarkdownPreview
         source={praxis.body_text}
+        media={praxis.media_items}
         className="markdown-preview content-text"
         style={{ fontFamily: BODY, lineHeight: 1.8, color: INK }}
       />

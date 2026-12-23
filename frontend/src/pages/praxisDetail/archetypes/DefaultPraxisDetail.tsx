@@ -369,6 +369,7 @@ export default function DefaultPraxisDetail({
       {sectionHead(t('detail.sections.writeUp'))}
       <MarkdownPreview
         source={praxis.body_text}
+        media={praxis.media_items}
         className="font-body markdown-preview content-text"
         style={{ lineHeight: 1.85, color: 'var(--na-praxis-detail-ink)' }}
       />

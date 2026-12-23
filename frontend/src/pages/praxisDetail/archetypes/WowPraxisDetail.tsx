@@ -457,6 +457,7 @@ export default function WowPraxisDetail({ state }: { state: PraxisDetailState })
       <div style={{ ...plate, padding: size.panelPad }}>
         <MarkdownPreview
           source={praxis.body_text}
+          media={praxis.media_items}
           className="markdown-preview content-text"
           style={{ ...QUIET, lineHeight: 1.75, color: INK }}
         />

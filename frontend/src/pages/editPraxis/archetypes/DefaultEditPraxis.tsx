@@ -410,6 +410,7 @@ export default function DefaultEditPraxis({ state, ornament }: Props) {
               praxis={praxis}
               controlsLocked={state.controlsLocked}
               setBody={state.setBody}
+              media={state.media}
               proposalConfirmArmed={state.proposalConfirmArmed}
               confirmProposalEdit={state.confirmProposalEdit}
               skin={{
@@ -426,6 +427,7 @@ export default function DefaultEditPraxis({ state, ornament }: Props) {
           ) : (
             <BodyPreview
               body={state.body}
+              media={state.media}
               skin={{
                 wrapperStyle: {
                   ...fieldBox,

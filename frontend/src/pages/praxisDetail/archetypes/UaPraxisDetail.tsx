@@ -498,6 +498,7 @@ export default function UaPraxisDetail({ state }: { state: PraxisDetailState }) 
         <UaInkColumn style={{ left: 14, top: 14, bottom: 14 }} />
         <MarkdownPreview
           source={praxis.body_text}
+          media={praxis.media_items}
           className="markdown-preview content-text"
           style={{
             fontFamily: UA_TEXT,

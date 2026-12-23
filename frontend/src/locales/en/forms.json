@@ -262,7 +262,10 @@
       "blockquote": "quote",
       "unorderedList": "bulleted list",
       "orderedList": "numbered list",
-      "link": "link"
+      "link": "link",
+      "photo": "photo",
+      "photoPicker": "pick a photo to put here",
+      "insertPhoto": "photo {{number}}"
     },
     "dropTask": "drop task",
     "saveDraft": "Finish later",
