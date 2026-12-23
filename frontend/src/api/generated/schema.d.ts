@@ -2560,12 +2560,18 @@ export interface components {
         };
         /** Body_admin_import_tasks_csv_admin_tasks_import_csv_post */
         Body_admin_import_tasks_csv_admin_tasks_import_csv_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_avatar_characters__character_id__avatar_post */
         Body_upload_avatar_characters__character_id__avatar_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_media_batch_route_praxes__praxis_id__media_batch_post */
@@ -2582,7 +2588,10 @@ export interface components {
         Body_upload_media_route_praxes__praxis_id__media_post: {
             /** Display Order */
             display_order?: number | null;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Sensitive
